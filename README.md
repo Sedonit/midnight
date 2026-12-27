@@ -132,7 +132,7 @@ art-room.js              комната с печью: фон final-room.webp
 art-icons.js             иллюстрации предметов подарка
 assets/illustrations/    фоны: office-desk-bg.webp (кабинет), corridor-bg.webp (диалоги), bureau-exterior.webp (меню начала), final-room.webp (финал), loader-plate-bg.webp (фон плашки загрузки)
 assets/portraits/        12 WebP-портретов Варвары, Феди и Аси + 4 PNG-состояния Нины
-assets/signatures/       7 растровых подписей из references/photos_for_assets (Ася, Варвара, Федя, Нина, дежурный, Лопатин, отпечаток пуговицы)
+assets/signatures/       8 растровых подписей из references/photos_for_assets (Ася, Варвара, Федя, Нина, дежурный, Лопатин, отпечаток пуговицы, стажёр)
 assets/fonts/            локальные PT Serif, PT Sans, IBM Plex Mono + OFL
 references/              референсы и исходники (back_ui.png, back.png, photos_for_assets/)
 assets/fonts/licenses/   тексты лицензий шрифтов

@@ -19,7 +19,8 @@ window.ART = window.ART || {};
     { key: "fedya", file: "assets/signatures/fedya.webp", label: "Ф. Курьеров", width: 156, height: 56, match: /Курьер/ },
     { key: "duty", file: "assets/signatures/duty.webp", label: "И. о. дежурного по депо", width: 453, height: 36, match: /дежурного/i },
     { key: "lopatin", file: "assets/signatures/lopatin.webp", label: "П. Лопатин", width: 112, height: 85, match: /Лопатин/ },
-    { key: "snowman", file: "assets/signatures/snowman-button.webp", label: "Отпечаток пуговицы снеговика", width: 85, height: 85, match: /отпечаток пуговицы/i }
+    { key: "snowman", file: "assets/signatures/snowman-button.webp", label: "Отпечаток пуговицы снеговика", width: 85, height: 85, match: /отпечаток пуговицы/i },
+    { key: "trainee", file: "assets/signatures/trainee.webp", label: "Подпись стажёра", width: 200, height: 100, match: /стажёр|стажер/i }
   ];
 
   ART.portrait = function (id, mood) {

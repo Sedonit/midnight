@@ -62,6 +62,15 @@
     }
   };
 
+  // Что нужно для заставки: остальные файлы догружаются после первого жеста.
+  const INTRO_AUDIO_FILES = [
+    "loop-wind.ogg", "music-winter.ogg", "sfx-paper.ogg", "sfx-envelope.ogg",
+    "sfx-page.ogg", "sfx-pencil.ogg", "sfx-steps.ogg", "sfx-knock.ogg"
+  ];
+
+  // Индивидуальная громкость эффектов: штамп — громче, искра — тише.
+  const SFX_GAIN = { stamp: 1.5, crackle: 0.6 };
+
   // Уровни шин (мастер 0.8, эффекты 0.75, музыка 0.45, эмбиент 0.5).
   const MASTER = 0.8;
   const FX = 0.75;
@@ -77,6 +86,7 @@
       this.ambientBus = null;
       this.started = false;
       this.musicOn = true;
+      this.ambientOn = true;
       this.fxOn = true;
       this.muted = false;
       this.scene = null;
@@ -90,6 +100,8 @@
       this.barIndex = 0;
       this.buffers = {};
       this._raw = {};
+      this._decoding = new Set();
+      this._preloadRestDone = false;
       this.loopNodes = {};
       this.themeNode = null;
       // При открытии по file:// fetch недоступен — тогда файлы играем через <audio>.
@@ -109,18 +121,41 @@
     _masterLevel() { return this.muted ? 0 : MASTER; }
     _fxLevel() { return this.fxOn ? FX * this._masterLevel() : 0; }
     _musicLevel() { return this.musicOn ? MUSIC * this._masterLevel() : 0; }
-    _ambientLevel() { return this.musicOn ? AMBIENT * this._masterLevel() : 0; }
+    _ambientLevel() { return this.ambientOn ? AMBIENT * this._masterLevel() : 0; }
 
-    _preload() {
-      if (typeof fetch !== "function") return;
+    _allAudioFiles() {
       const names = new Set();
       Object.values(FILE_SFX).forEach((f) => names.add(f));
       Object.values(FILE_LOOPS).forEach((f) => names.add(f));
       Object.values(FILE_THEMES).forEach((t) => { if (t && t.file) names.add(t.file); });
-      names.forEach((name) => {
+      return [...names];
+    }
+
+    _fetchFiles(names) {
+      (names || []).forEach((name) => {
+        if (this._raw[name]) return;
         this._raw[name] = fetch(BASE + name)
           .then((res) => { if (!res.ok) throw new Error(res.status); return res.arrayBuffer(); })
           .catch(() => null);
+      });
+    }
+
+    _preload() {
+      if (typeof fetch !== "function") return;
+      this._fetchFiles(INTRO_AUDIO_FILES);
+    }
+
+    // Остальные звуки и музыка — после первого жеста, чтобы не грузить их зря.
+    _preloadRest() {
+      if (this._preloadRestDone) return;
+      this._preloadRestDone = true;
+      const rest = this._allAudioFiles().filter((name) => !this._raw[name]);
+      if (!rest.length) return;
+      this._fetchFiles(rest);
+      this._decodeAll().then(() => {
+        if (!this.started) return;
+        this.setScene(this.scene || "intro");
+        this.setTheme(this.theme || "winter");
       });
     }
 
@@ -131,7 +166,8 @@
     async _decodeAll() {
       const names = Object.keys(this._raw || {});
       await Promise.all(names.map(async (name) => {
-        if (this.buffers[name]) return;
+        if (this.buffers[name] || this._decoding.has(name)) return;
+        this._decoding.add(name);
         try {
           const raw = await this._raw[name];
           if (!raw || !this.ctx) return;
@@ -145,7 +181,9 @@
             this.setScene(this.scene || "intro");
             this.setTheme(this.theme || "winter");
           }
-        } catch (_) {}
+        } catch (_) {} finally {
+          this._decoding.delete(name);
+        }
       }));
     }
 
@@ -170,7 +208,7 @@
       this.fxBus.connect(this.master);
 
       this.ambientBus = this.ctx.createGain();
-      this.ambientBus.gain.value = this.musicOn ? AMBIENT : 0;
+      this.ambientBus.gain.value = this.ambientOn ? AMBIENT : 0;
       this.ambientBus.connect(this.master);
 
       this.noise = this._noiseBuffer(3);
@@ -186,6 +224,7 @@
           this.setScene(this.scene || "intro");
           this.setTheme(this.theme || "winter");
         });
+        setTimeout(() => this._preloadRest(), 700);
       }
     }
 
@@ -206,7 +245,7 @@
       const file = FILE_SFX[name];
       const base = this._media.sfx[name] || (this._media.sfx[name] = new Audio(BASE + file));
       const el = base.paused || base.ended ? base : base.cloneNode(true);
-      const mult = name === "crackle" ? 0.6 : 1;
+      const mult = SFX_GAIN[name] || 1;
       try { el.currentTime = 0; } catch (_) {}
       el.volume = Math.max(0, Math.min(1, this._fxLevel() * mult));
       const p = el.play();
@@ -322,7 +361,7 @@
       this._clearAmbient();
       const now = this.ctx.currentTime;
       this.ambientBus.gain.cancelScheduledValues(now);
-      this.ambientBus.gain.setTargetAtTime(this.musicOn ? AMBIENT : 0, now, 0.4);
+      this.ambientBus.gain.setTargetAtTime(this.ambientOn ? AMBIENT : 0, now, 0.4);
 
       const cfg = SCENES[scene];
       if (!cfg) {
@@ -421,7 +460,7 @@
     }
 
     _clockTick(volume = 0.05) {
-      if (!this.started || !this.musicOn) return;
+      if (!this.started || !this.ambientOn) return;
       const now = this.ctx.currentTime;
       const sampleRate = this.ctx.sampleRate;
       const dur = 0.06;
@@ -439,7 +478,7 @@
     }
 
     _crackle() {
-      if (!this.started || !this.musicOn) return;
+      if (!this.started || !this.ambientOn) return;
       const now = this.ctx.currentTime;
       const src = this.ctx.createBufferSource();
       src.buffer = this.noise;
@@ -673,10 +712,17 @@
       if (!this.started) return;
       const now = this.ctx.currentTime;
       this.musicBus.gain.setTargetAtTime(this.musicOn ? MUSIC : 0.0001, now, 0.25);
-      this.ambientBus.gain.setTargetAtTime(this.musicOn ? AMBIENT : 0.0001, now, 0.25);
       if (this.musicOn) {
         this.nextBar = now + 0.2;
       }
+      this._updateMediaTargets();
+    }
+
+    setAmbience(enabled) {
+      this.ambientOn = !!enabled;
+      if (!this.started) return;
+      const now = this.ctx.currentTime;
+      this.ambientBus.gain.setTargetAtTime(this.ambientOn ? AMBIENT : 0.0001, now, 0.25);
       this._updateMediaTargets();
     }
 
@@ -700,7 +746,7 @@
       const src = this.ctx.createBufferSource();
       src.buffer = buf;
       const gain = this.ctx.createGain();
-      gain.gain.value = name === "crackle" ? 0.6 : 1;
+      gain.gain.value = SFX_GAIN[name] || 1;
       src.connect(gain);
       gain.connect(this.fxBus);
       src.start(now);

@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
   <meta name="theme-color" content="#354638">
-  <meta name="description" content="Смена до полуночи — короткая авторская игра о трёхдневной стажировке в Управлении по делам наступающего года.">
-  <title>Смена до полуночи · Управление по делам наступающего года</title>
+  <meta name="description" content="Смена в новогоднюю ночь — короткая авторская игра о трёхдневной стажировке в Управлении по делам наступающего года.">
+  <title>Смена в новогоднюю ночь · Управление по делам наступающего года</title>
   <link rel="icon" type="image/webp" href="assets/cats.webp" sizes="32x32">
   <link rel="shortcut icon" type="image/webp" href="assets/cats.webp">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
@@ -17,7 +17,7 @@
   <div class="desk-backdrop" aria-hidden="true">
     <span class="desk-ring desk-ring-a"></span>
     <span class="desk-ring desk-ring-b"></span>
-    <span class="desk-caption">УПРАВЛЕНИЕ · ОТДЕЛ ПЕРЕНОСА НЕЗАВЕРШЁННОГО · 31/12</span>
+    <span class="desk-caption">УПРАВЛЕНИЕ · ОТДЕЛ ПЕРЕНОСА НЕЗАВЕРШЁННОГО · 31.12</span>
   </div>
 
   <main class="app-shell" id="app" data-phase="intro" aria-live="polite">
@@ -53,22 +53,21 @@
       </header>
       <div class="intro-content">
         <p class="kicker">Управление по делам наступающего года</p>
-        <h1 class="intro-title" aria-label="Смена до полуночи">
+        <h1 class="intro-title" aria-label="Смена в новогоднюю ночь">
           <span class="intro-title-word">СМЕНА</span>
-          <span class="intro-title-number">до полуночи</span>
+          <span class="intro-title-number">в новогоднюю ночь</span>
         </h1>
-        <p class="intro-lede">Три дня. Девять чужих дел.<br>Одно ваше решение — в самом конце.</p>
+        <p class="intro-lede">Три дня и девять дел, где вы будете возиться с бумажками и ставить нужный штамп на бумагах. Мечта ведь, да?</p>
         <div class="intro-actions">
           <button class="btn btn-primary btn-enter" id="btn-start" type="button">
             <span class="btn-enter-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M5 21V4.5h9.5V21M14.5 12H20v9h-5.5M8.5 21v-4h3v4M8.5 8.5h3M8.5 12h3M3 21h18"/></svg>
             </span>
             <span class="btn-main-label">Войти в учреждение</span>
-            <span class="btn-sub-label" id="btn-start-sub">стажировка · 29–31 декабря</span>
           </button>
           <button class="text-button" id="btn-start-new" type="button" hidden>Начать заново</button>
         </div>
-        <p class="intro-footnote" id="intro-footnote" aria-live="polite">Наушники не обязательны. Тишина тоже работает.</p>
+        <p class="intro-footnote" id="intro-footnote" aria-live="polite"></p>
       </div>
       <div class="intro-bottom-mark" aria-hidden="true">
         <span>приём документов</span>
@@ -112,7 +111,7 @@
             <img src="assets/cats.webp" alt="" draggable="false" decoding="async">
           </span>
           <div class="topbar-title-wrap">
-            <span class="topbar-title">СМЕНА ДО ПОЛУНОЧИ</span>
+            <span class="topbar-title">СМЕНА В НОВОГОДНЮЮ НОЧЬ</span>
             <span class="topbar-sub" id="office-topdate">29 декабря · 09:00</span>
           </div>
         </div>
@@ -167,7 +166,7 @@
 
           <div class="desk-hint" id="desk-hint">
             <span class="hint-line" aria-hidden="true"></span>
-            <p>За окном идёт снег. На столе ждёт папка, в коридоре — следующий посетитель.</p>
+            <p>За окном идёт снег. На столе ждёт папка, а в коридоре ждёт очередной посетитель. Скука.</p>
           </div>
 
           <div class="office-secondary">
@@ -220,7 +219,7 @@
           <span class="study-dots" id="case-study-dots" aria-hidden="true"></span>
           <span id="case-study-status">Изучено 0 из 2</span>
         </div>
-        <button class="text-button compact" id="btn-case-rest" type="button" hidden>Перерыв</button>
+        <button class="text-button compact" id="btn-case-rest" type="button" hidden>Отдохнуть</button>
         <button class="text-button compact" id="btn-case-compare" type="button" hidden>Сверить</button>
       </div>
     </section>
@@ -255,7 +254,7 @@
       <div class="result-paper">
         <header class="result-header">
           <span class="mono" id="result-case-id">ДЕЛО № 001</span>
-          <span class="mono">РЕШЕНИЕ ЗАРЕГИСТРИРОВАНО</span>
+          <span class="mono">РЕШЕНИЕ ПРИНЯТО</span>
         </header>
         <div class="result-stamp-wrap" id="result-stamp-wrap" aria-hidden="true">
           <div class="result-stamp" id="result-stamp">ЗАЧТЕНО</div>
@@ -265,7 +264,7 @@
         <p class="result-journal" id="result-journal"></p>
         <div class="result-footer">
           <span class="mono small" id="result-time">РЕГИСТРАТОР · 31/12</span>
-          <p class="result-wait" id="result-wait" hidden>Сейчас начнётся разговор…</p>
+          <p class="result-wait" id="result-wait" hidden>Переходим к диалогу…</p>
           <button class="btn btn-primary" id="btn-result-continue" type="button">
             <span class="btn-main-label" id="result-continue-label">Продолжить смену</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"/></svg>
@@ -278,7 +277,7 @@
       <div class="room-art-wrap" id="room-art-wrap"></div>
       <div class="room-vignette" aria-hidden="true"></div>
       <header class="room-topbar">
-        <span class="mono">КОМНАТА, КОТОРОЙ НЕТ НА ПЛАНЕ</span>
+        <span class="mono">УЮТНАЯ КОМНАТКА ОТДЫХА</span>
         <button class="icon-button room-menu-button" id="btn-room-menu" type="button" aria-label="Меню">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
@@ -295,6 +294,8 @@
           <span class="flame flame-e"></span>
           <span class="room-fire-sparks"><i></i><i></i><i></i><i></i><i></i><i></i></span>
         </div>
+        <button class="room-object painting-object painting-one" id="btn-painting-1" type="button" data-painting="1" aria-label="Осмотреть картину «Новым годом, пупсик»"></button>
+        <button class="room-object painting-object painting-two" id="btn-painting-2" type="button" data-painting="2" aria-label="Осмотреть картину «Санта на перерыве»"></button>
         <button class="room-object envelope-object" id="btn-letter" type="button" aria-label="Открыть письмо">
           <span class="room-object-tag">ПИСЬМО</span>
           <span class="room-object-pulse" aria-hidden="true"></span>
@@ -308,7 +309,7 @@
         <span class="finale-copy-rule" aria-hidden="true"></span>
         <p class="kicker">1 января · 00:45</p>
         <h2>Вас здесь ждали.</h2>
-        <p class="finale-lead">В комнате пахнет печью, мандаринами и бумагой. На столе — конверт и коробка с бантом.</p>
+        <p class="finale-lead">В комнате пахнет печеньем и мандаринами. А на столе — конверт и коробка с бантом.</p>
         <p class="finale-hint" id="finale-hint"><span class="finale-hint-pulse" aria-hidden="true"></span><span id="finale-hint-text">Коснитесь конверта.</span></p>
       </div>
       <div class="finale-actions" id="finale-actions" hidden>
@@ -333,7 +334,7 @@
             <p class="offer-intro" id="offer-intro">Уважаемый(ая) стажёр!</p>
             <div class="offer-body" id="offer-body"></div>
             <p class="offer-footer" id="offer-footer"></p>
-            <p class="offer-accepted">Вы приняты.<span>Если готовы приступить — прошу.</span></p>
+            <p class="offer-accepted">Вы приняты.<span>Если готовы приступить к стажировке — прошу явиться на указанное время и дату.</span></p>
             <div class="offer-sign">
               <span class="offer-signature"><img class="signature-img signature-varga" src="assets/signatures/varga.webp" width="179" height="66" alt="Подпись: В. П. Морозова" draggable="false" decoding="async"></span>
               <span class="mono small">начальник отдела</span>
@@ -342,7 +343,7 @@
               <span class="btn-main-label">Приступить</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"/></svg>
             </button>
-            <button class="text-button offer-wait" type="button" data-close="offer">Подождать у двери</button>
+            <button class="text-button offer-wait" type="button" data-close="offer">Пока постоять</button>
           </article>
         </div>
       </div>
@@ -466,7 +467,7 @@
         <div class="letter-envelope" aria-hidden="true">
           <div class="letter-envelope-flap"></div>
           <div class="letter-envelope-front">
-            <span class="letter-envelope-note">ЛИЧНО В РУКИ · ОТДЕЛ 31/12</span>
+            <span class="letter-envelope-note">ЛИЧНО В РУКИ · ОТДЕЛ 31.12</span>
             <span class="letter-envelope-stamp">31<br><small>XII</small></span>
             <span class="letter-envelope-fold"></span>
           </div>
@@ -526,8 +527,8 @@
             <span class="gift-spark spark-d"></span>
           </div>
         </div>
-        <p class="gift-title" aria-hidden="true">Не по отчёту.<br><em>По делу.</em></p>
-        <p class="gift-intro" id="gift-intro">Коробка открывается без сопротивления, будто ждала именно ваши руки.</p>
+        <p class="gift-title" aria-hidden="true">Подарок<br><em>по сердцу</em></p>
+        <p class="gift-intro" id="gift-intro">Коробка открывается на удивление без сопротивления. Оп-оп — и готово.</p>
         <button class="btn btn-primary" id="btn-open-gift" type="button">
           <span class="btn-main-label">Развернуть подарок</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
@@ -535,7 +536,7 @@
         <div class="gift-items" id="gift-items"></div>
         <div class="gift-outro" id="gift-outro" hidden>
           <p>Вы стоите ещё немного. За окном идёт снег, печь дышит, где-то в коридоре часы наконец показывают верное время.</p>
-          <button class="btn btn-secondary" id="btn-gift-finish" type="button">Остаться на минуту</button>
+          <button class="btn btn-secondary" id="btn-gift-finish" type="button">Посидеть здесь минутку</button>
         </div>
       </div>
     </div>
