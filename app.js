@@ -42,7 +42,6 @@
       scores: { care: 0, principle: 0, curiosity: 0, ingenuity: 0 },
       relationships: { varga: 0, fedya: 0, asya: 0, nina: 0 },
       flags: {},
-      secrets: [],
       studied: {},
       inspected: {},
       interview: {},
@@ -78,6 +77,9 @@
     confirmAction: null,
     introAccepted: false,
     aftermathTimer: null,
+    transitionTimers: [],
+    breakTimers: [],
+    breakMode: "menu",
     fatigue: 0,
     fatigueCase: null,
     compared: {},
@@ -106,7 +108,7 @@
       interview: { ...(raw.interview || {}) }
     };
     if (!Array.isArray(merged.journal)) merged.journal = [];
-    if (!Array.isArray(merged.secrets)) merged.secrets = [];
+    delete merged.secrets;
     merged.started = !!merged.started;
     merged.day = clamp(Number(merged.day) || 1, 1, 3);
     merged.caseIndex = clamp(Number(merged.caseIndex) || 0, 0, 8);
@@ -242,11 +244,11 @@
   const letterLayer = $("#letter-layer");
   const giftLayer = $("#gift-layer");
   const transitionLayer = $("#transition-layer");
+  const breakLayer = $("#break-layer");
   const confirmLayer = $("#confirm-layer");
   const toastRegion = $("#toast-region");
   const screenFlash = $("#screen-flash");
   const sceneFade = $("#scene-fade");
-  const skipFinaleIntro = $("#btn-skip-finale-intro");
 
   const sheetKicker = $("#sheet-kicker");
   const sheetContent = $("#sheet-content");
@@ -330,7 +332,31 @@
     if (layer) layer.hidden = true;
   }
 
+  function clearTransitionTimers() {
+    (ephemeral.transitionTimers || []).forEach((id) => clearTimeout(id));
+    ephemeral.transitionTimers = [];
+  }
+
+  function transitionTimeout(fn, ms) {
+    const id = setTimeout(fn, ms);
+    ephemeral.transitionTimers.push(id);
+    return id;
+  }
+
+  function clearBreakTimers() {
+    (ephemeral.breakTimers || []).forEach((id) => clearTimeout(id));
+    ephemeral.breakTimers = [];
+  }
+
+  function breakTimeout(fn, ms) {
+    const id = setTimeout(fn, ms);
+    ephemeral.breakTimers.push(id);
+    return id;
+  }
+
   function clearLayerTimers() {
+    clearTransitionTimers();
+    clearBreakTimers();
     if (ephemeral.aftermathTimer) {
       clearTimeout(ephemeral.aftermathTimer);
       ephemeral.aftermathTimer = null;
@@ -545,7 +571,7 @@
     $("#offer-body").innerHTML = offer.body.slice(1).map((p) => `<p>${p}</p>`).join("");
     $("#offer-footer").textContent = offer.footer;
     showLayer(offerLayer);
-    AUDIO.sfx("paper");
+    AUDIO.sfx("envelope");
   }
 
   function closeOffer() {
@@ -725,7 +751,7 @@
   function requestReset() {
     openConfirm({
       title: "Начать заново?",
-      text: "Все решения, найденные записки и прочитанное письмо будут удалены с этого устройства.",
+      text: "Все решения и прочитанное письмо будут удалены с этого устройства.",
       okLabel: "Начать заново",
       onConfirm: resetGame
     });
@@ -772,6 +798,7 @@
     hideLayer(documentLayer);
     hideLayer(compareLayer);
     closeDesk();
+    closeBreak();
   }
 
   function openSheet({ kicker = "СЛУЖЕБНАЯ ЗАПИСКА", title = "", html = "", buttons = [], mode = "", variant = "" }) {
@@ -838,13 +865,6 @@
         </article>`;
       });
     }
-    if (state.secrets.length) {
-      html += '<div class="secret-list"><h3>Записки на полях</h3>';
-      state.secrets.forEach((secret) => {
-        html += `<div class="secret-item"><span class="mono">${escapeHTML(secret.mark || "НАЙДЕНО")}</span><span>${escapeHTML(secret.title)} — ${escapeHTML(secret.short)}</span></div>`;
-      });
-      html += "</div>";
-    }
     html += "</div>";
     openSheet({
       kicker: "ЖУРНАЛ РЕШЕНИЙ · ЛИЧНОЕ",
@@ -864,14 +884,14 @@
       html: `<div class="memo doc-sheet">
         <span class="memo-stamp" aria-hidden="true">31<br><small>XII</small></span>
         <p class="memo-lead">Короткий свод правил отдела. Его можно перечитать в любой момент — кнопкой «Памятка» на столе снизу или в меню.</p>
-        ${memoBlock("01", "Папка и документы", `<p>Нажмите «Открыть дело» на столе. В папке — несколько бумаг, у каждой своя карточка. Нажмите на карточку, чтобы прочитать лист целиком.</p><ul class="memo-list"><li>Печать доступна только после того, как изучены <span class="memo-key">все</span> документы дела.</li><li>Счётчик «Изучено N из M» внизу экрана дела показывает, сколько листов осталось.</li><li>Уже прочитанный документ можно открыть снова — он не считается новым, но добавляет усталости глаз.</li></ul>`)}
+        ${memoBlock("01", "Папка и документы", `<p>Нажмите «Открыть дело» на столе. В папке — несколько бумаг, у каждой своя карточка. Нажмите на карточку, чтобы прочитать лист целиком.</p><ul class="memo-list"><li>Печать доступна только после того, как изучены <span class="memo-key">все</span> документы дела.</li><li>Счётчик внизу экрана дела показывает, сколько листов уже прочитано и сколько всего: например, «Изучено 1 из 2».</li><li>Уже прочитанный документ можно открыть снова — он не считается новым, но добавляет усталости глаз.</li></ul>`)}
         ${memoBlock("02", "Пометки на полях", `<p>Под списком документов бывает блок «Есть ещё одна деталь». Кнопка с лупой открывает примечание на полях — иногда именно там спрятана разгадка.</p><ul class="memo-list"><li>Осмотр листа не заменяет чтение документов, но даёт подсказку, если она вам нужна.</li><li>Блок «Спросить у посетителя» — это вопросы к посетителю или коллегам. Ответы полезно выслушать до того, как ставить печать.</li></ul>`)}
         ${memoBlock("03", "Сверка документов", `<p>В нижней панели дела есть кнопка «Сверить». Она открывает все листы рядом, чтобы найти место, где одна бумага не дружит с другой.</p><ul class="memo-list"><li>Нужно выбрать, что именно подтверждается документами.</li><li>Неверный ответ не отменяет дело, но усиливает усталость глаз и не даёт подсказки.</li><li>Верная сверка открывает деталь, которая недоступна при обычном чтении.</li></ul>`)}
         ${memoBlock("04", "Усталость глаз", `<p>Каждый новый документ, осмотр и сверка понемногу утомляют глаза. Усталость копится за всю смену — от первого дела к последнему, — и когда строки начинают плыть, на экране появляется предупреждение.</p><ul class="memo-list"><li>Уровней три: «Глаза устали», «Пелена перед глазами» и «Строки плывут».</li><li>Кнопка «Отдохнуть» в нижней панели дела возвращает чёткость и обнуляет усталость до конца смены.</li><li>Отдохнуть можно когда угодно — это не штраф. Следующая смена начинается со свежих глаз.</li></ul>`)}
         ${memoBlock("05", "Печать и решение", `<p>У каждого дела несколько вариантов решения — от заботы до принципа. Под каждым вариантом есть короткая подсказка, к чему он ведёт.</p><ul class="memo-list"><li>Решение вступает в силу сразу после печати. Отменить его нельзя — только жить с ним дальше вплоть до финала.</li><li>Хотя бы одна бумага в деле врёт. Чаще не со зла, а по привычке — ну, чтобы не так скучно было.</li><li>Прежде чем догадываться за человека, спросите его. Может, поможет?</li></ul>`)}
         ${memoBlock("06", "Журнал решений", `<p>Все поставленные печати сохраняются в «Журнале решений». Он открывается кнопкой на столе или из меню.</p><ul class="memo-list"><li>В журнале видно, какие решения вы уже приняли и что из этого вышло.</li><li>Журнал можно перечитать в любой момент — он ничего не забывает.</li></ul>`)}
         ${memoBlock("07", "Три дня и финал", `<p>Стажировка идёт три дня: 29, 30 и 31 декабря. В каждом дне по три дела, всего девять.</p><ul class="memo-list"><li>После последнего дела третьего дня смена заканчивается, и начинается финал.</li><li>В финале вас ждёт комната с печеньем, письмо и подарок, который вы заслужили.</li></ul>`)}
-        ${memoBlock("08", "Сохранение и звук", `<p>Прогресс сохраняется на этом устройстве сам, после каждого решения. Игру можно закрыть и вернуться с главного экрана — если только вы не почистили куки или не играли в приватном окне.</p><ul class="memo-list"><li>Звук необязателен: музыку, атмосферу, эффекты и полную тишину можно переключить в настройках. Всё для вас!</li><li>Там же есть режим «Меньше движения» — спокойные переходы без лишней анимации. Анимация не сильно нагружает процессор, но если вы играете на калькуляторе или вас почему-то бесят чудные анимации, этот тумблер создан именно для вас. <em>Не благодарите. Или благодарите — нам приятно.</em></li><li>«Начать заново» удаляет все решения, записки и прочитанное письмо. Всё просто.</li></ul>`)}
+        ${memoBlock("08", "Сохранение и звук", `<p>Прогресс сохраняется на этом устройстве сам, после каждого решения. Игру можно закрыть и вернуться с главного экрана — если только вы не почистили куки или не играли в приватном окне.</p><ul class="memo-list"><li>Звук необязателен: музыку, атмосферу, эффекты и полную тишину можно переключить в настройках. Всё для вас!</li><li>Там же есть режим «Меньше движения» — спокойные переходы без лишней анимации. Анимация не сильно нагружает процессор, но если вы играете на калькуляторе или вас почему-то бесят чудные анимации, этот тумблер создан именно для вас. <em>Не благодарите. Или благодарите — нам приятно.</em></li><li>«Начать заново» удаляет все решения и прочитанное письмо. Всё просто.</li></ul>`)}
       </div>`,
       buttons: [{ label: "Вернуться к столу", primary: true }]
     });
@@ -1245,45 +1265,6 @@
   }
 
   /* ---------- office ---------- */
-  const SECRETS = {
-    clock: {
-      mark: "ЗА ЧАСАМИ",
-      title: "Записка за часами",
-      short: "Не все опоздания — опоздания. Сверяйте не часы, а людей. — Н.",
-      text: "Внутри футляра за часами — сложенная полоска бумаги. «Не все опоздания — опоздания. Сверяйте не часы, а людей. — Н.» Секундная стрелка на миг идёт назад. Часы будто согласны.",
-      effects: { curiosity: 2 },
-      flags: { clockSecret: true },
-      relationship: { nina: 1 }
-    },
-    drawer: {
-      mark: "ЯЩИК СТОЛА",
-      title: "Печать «ПО ПРАВДЕ»",
-      short: "Запасная печать, три мандариновые корки и записка Нины.",
-      text: "В глубине ящика — запасная печать с надписью «ПО ПРАВДЕ» и три сушёные мандариновые корки. На дне записка: «Если начальство просит подписать то, чего нет, — подпишите сначала себе. Н.»",
-      effects: { curiosity: 1, care: 1 },
-      flags: { secretDrawer: true, ninaTrust: true },
-      relationship: { nina: 1 }
-    },
-    archive: {
-      mark: "АРХИВНАЯ КАРТОЧКА",
-      title: "Личное дело стажёра",
-      short: "Пустая характеристика, которую велено заполнить не раньше последнего дня.",
-      text: "Вы выдвигаете карточку «ЛД-31/12». Внутри — пустой лист с заголовком «Характеристика» и приписка: «Заполнять не раньше последнего дня. Человек может измениться. Н.» На обороте — девять пустых строчек.",
-      effects: { curiosity: 2 },
-      flags: { secretFile: true, ninaTrust: true },
-      relationship: { nina: 1 }
-    },
-    calendar: {
-      mark: "КАЛЕНДАРЬ",
-      title: "31-е, обведённое дважды",
-      short: "После полуночи не расходиться. Чай уже поставлен.",
-      text: "На декабрьской странице 31-е обведено дважды — красным и простым карандашом. На обороте листа: «После полуночи не расходиться. Чай уже поставлен. Комната с печью». Почерк принадлежит сразу четырём людям.",
-      effects: { care: 1, ingenuity: 1 },
-      flags: { secretCalendar: true },
-      relationship: { varga: 1, fedya: 1 }
-    }
-  };
-
   function renderOffice() {
     state.phase = "office";
     const c = currentCase();
@@ -1345,11 +1326,6 @@
     sceneBubble.style.animation = "none";
     void sceneBubble.offsetWidth;
     sceneBubble.style.animation = "";
-    $$("[data-secret]").forEach((button) => {
-      const found = state.secrets.some((s) => s.id === button.dataset.secret);
-      button.classList.toggle("found", found);
-      button.setAttribute("aria-label", found ? `Найдено: ${SECRETS[button.dataset.secret]?.title || "записка"}` : button.getAttribute("aria-label") || "Осмотреть");
-    });
     app.dataset.phase = "office";
     saveState();
   }
@@ -1416,7 +1392,7 @@
           <figcaption>Автор в новогоднюю смену · оливье, шапка, вайбовый чил</figcaption>
         </figure>
         <p>Подпись под картиной гласит: «Нехороший день. … даже уебанский». Похоже, художник тоже ставил печати не в настроении.</p>
-        <p class="cat-note-author">Немного слов от автора · Этот кот описывает всё моё настроение, пока я правлю баги и пишу для вас сценарий. Если коротко: молодцы, что нашли эту пасхалку и вообще играете в эту игру. Надеюсь, для вас это было или будет таким же увлекательным занятием, как для меня. С Новым годом от кота и от меня. ХО-ХО-ХО! <em>(ироничная улыбка)</em></p>
+        <p class="cat-note-author">Немного слов от автора · Этот кот описывает всё моё настроение, пока я правлю баги и пишу для вас сценарий. Если коротко: молодцы, что нашли эту пасхалку и вообще играете в эту игру. Надеюсь, для вас это было или будет таким же увлекательным занятием, как для меня. С Новым годом от кота и от меня. ХО-ХО-ХО! <span class="cat-wink" aria-label="ироничная улыбка"><b>;)</b> ироничная улыбка</span></p>
       </div>`,
       buttons: [{ label: "Опустить голову к столу", primary: true }]
     });
@@ -1463,36 +1439,6 @@
         ${painting.paragraphs.map((text) => `<p>${text}</p>`).join("")}
       </div>`,
       buttons: [{ label: "Вернуться к камину", primary: true }]
-    });
-  }
-
-  function handleSecret(id) {
-    const secret = SECRETS[id];
-    if (!secret) return;
-    const already = state.secrets.find((s) => s.id === id);
-    if (!already) {
-      state.secrets.push({ id, mark: secret.mark, title: secret.title, short: secret.short, day: state.day });
-      Object.entries(secret.effects || {}).forEach(([key, value]) => {
-        state.scores[key] = (state.scores[key] || 0) + value;
-      });
-      Object.entries(secret.relationship || {}).forEach(([key, value]) => {
-        state.relationships[key] = (state.relationships[key] || 0) + value;
-      });
-      Object.assign(state.flags, secret.flags || {});
-      saveState();
-      $$("[data-secret]").forEach((button) => {
-        if (button.dataset.secret === id) button.classList.add("found");
-      });
-      AUDIO.sfx(id === "drawer" ? "drawer" : "paper");
-      flash();
-    } else {
-      AUDIO.sfx("page");
-    }
-    openSheet({
-      kicker: already ? "ЗАПИСКА УЖЕ НАЙДЕНА" : "НАЙДЕНО В КАБИНЕТЕ",
-      title: secret.title,
-      html: `<p>${escapeHTML(secret.text)}</p><p style="margin-top:12px;color:var(--burgundy);font-family:var(--mono);font-size:8px">ЗАПИСЬ ДОБАВЛЕНА В ЖУРНАЛ РЕШЕНИЙ</p>`,
-      buttons: [{ label: "Вернуться к столу", primary: true }]
     });
   }
 
@@ -1582,16 +1528,220 @@
     else if (before < FATIGUE_STEPS[2] && state.fatigue >= FATIGUE_STEPS[2]) toast(FATIGUE_NOTES[2], "СТРОКИ ПЛЫВУТ");
   }
 
+  /* ---------- перерыв: окно и сон с собачками ---------- */
+  function dogWord(n) {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return "собачка";
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "собачки";
+    return "собачек";
+  }
+
+  function setDogCount(n, pop = true) {
+    const value = $("#be-count-value");
+    const word = $("#be-count-word");
+    if (!value || !word) return;
+    value.textContent = String(n);
+    word.textContent = dogWord(n);
+    $$("#be-paws i").forEach((paw, i) => paw.classList.toggle("is-on", i < n));
+    if (pop && !prefersReduced() && typeof value.animate === "function") {
+      value.animate(
+        [{ transform: "scale(1.35)", opacity: .4 }, { transform: "scale(1)", opacity: 1 }],
+        { duration: 320, easing: "cubic-bezier(.2,.8,.3,1.2)" }
+      );
+    }
+  }
+
+  function initBreakSnow() {
+    const holder = $("#bw-snow");
+    if (!holder || holder.childElementCount) return;
+    for (let i = 0; i < 34; i++) {
+      const flake = document.createElement("i");
+      flake.style.left = `${(i * 37 + (i % 5) * 7) % 100}%`;
+      flake.style.setProperty("--s", `${(1.6 + (i % 4) * 0.9).toFixed(1)}px`);
+      flake.style.setProperty("--dur", `${(5 + (i % 6) * 1.5).toFixed(1)}s`);
+      flake.style.setProperty("--delay", `${(-(i * 0.8) % 11).toFixed(1)}s`);
+      flake.style.setProperty("--drift", `${((i % 5) - 2) * 14}px`);
+      holder.appendChild(flake);
+    }
+  }
+
+  function resetBreakStage() {
+    const win = $("#break-window");
+    const eyes = $("#break-eyes");
+    if (win) {
+      win.hidden = true;
+      win.classList.remove("is-ready");
+    }
+    if (eyes) {
+      eyes.hidden = true;
+      eyes.classList.remove("is-closing", "is-dream", "is-opening", "is-awake");
+    }
+    setDogCount(0, false);
+    const line = $("#be-dream-line");
+    if (line) line.textContent = "Вместо овец сегодня считаем собачек…";
+    const jump = $("#be-dog-jump");
+    const sleep = $("#be-dog-sleep");
+    if (jump) {
+      jump.hidden = false;
+      jump.style.opacity = "";
+      jump.style.transform = "";
+    }
+    if (sleep) {
+      sleep.hidden = true;
+      sleep.classList.remove("is-sleeping");
+    }
+  }
+
+  function openBreak() {
+    if (!breakLayer) return;
+    clearBreakTimers();
+    if (toastRegion) toastRegion.innerHTML = "";
+    resetBreakStage();
+    breakLayer.hidden = false;
+    breakLayer.classList.remove("is-open");
+    void breakLayer.offsetWidth;
+    breakLayer.classList.add("is-open");
+    // Вариант перерыва выбирается случайно: окно или сон с собачками.
+    const mode = Math.random() < 0.5 ? "window" : "eyes";
+    if (mode === "window") startWindowBreak();
+    else startEyesBreak();
+  }
+
+  function closeBreak() {
+    if (!breakLayer || breakLayer.hidden) return;
+    clearBreakTimers();
+    ephemeral.breakMode = "menu";
+    breakLayer.classList.remove("is-open");
+    breakLayer.hidden = true;
+    resetBreakStage();
+  }
+
+  function finishBreak() {
+    closeBreak();
+    resetFatigue();
+  }
+
   function restEyes() {
-    openSheet({
-      kicker: "ПЕРЕРЫВ · ГЛАЗА",
-      title: "Посмотреть в окно",
-      html: `<p>За окном идёт снег. Кто-то во дворе лепит снеговика и, кажется, спорит с ним о чём-то важном. Интересный тип.</p>
-        <p>Вы отводите взгляд от бумаг и прикрываете глаза на несколько минут. Чуть не уснув, вы открываете глаза и снова принимаетесь за работу.</p>`,
-      buttons: [
-        { label: "Вернуться к делам", primary: true, action: () => resetFatigue() }
-      ]
-    });
+    openBreak();
+  }
+
+  function showDreamEnd() {
+    const jump = $("#be-dog-jump");
+    const sleep = $("#be-dog-sleep");
+    if (jump) jump.hidden = true;
+    if (sleep) {
+      sleep.hidden = false;
+      sleep.classList.add("is-sleeping");
+    }
+    setDogCount(5, false);
+    const line = $("#be-dream-line");
+    if (line) line.textContent = "Пять собачек. Можно открывать глаза.";
+  }
+
+  function wakeFromDream() {
+    if (ephemeral.breakMode !== "eyes") return;
+    const eyes = $("#break-eyes");
+    if (!eyes) return;
+    eyes.classList.add("is-opening");
+    breakTimeout(() => {
+      if (ephemeral.breakMode !== "eyes") return;
+      eyes.classList.remove("is-closing", "is-opening", "is-dream");
+      eyes.classList.add("is-awake");
+    }, 1020);
+  }
+
+  function runDogDream() {
+    if (ephemeral.breakMode !== "eyes") return;
+    const total = 5;
+    const jump = $("#be-dog-jump");
+    if (!jump) return;
+    let count = 0;
+    const dogJump = () => {
+      if (ephemeral.breakMode !== "eyes") return;
+      count += 1;
+      setDogCount(count);
+      const frames = [
+        { transform: "translate3d(-150%, 26%, 0) rotate(-12deg) scale(.86)", opacity: 0 },
+        { transform: "translate3d(-62%, -42%, 0) rotate(-5deg) scale(1)", opacity: 1, offset: .28 },
+        { transform: "translate3d(10%, -72%, 0) rotate(3deg) scale(1.05)", opacity: 1, offset: .52 },
+        { transform: "translate3d(86%, -38%, 0) rotate(10deg) scale(.98)", opacity: 1, offset: .78 },
+        { transform: "translate3d(160%, 26%, 0) rotate(16deg) scale(.86)", opacity: 0 }
+      ];
+      const finishJump = () => {
+        if (ephemeral.breakMode !== "eyes") return;
+        if (count < total) {
+          breakTimeout(dogJump, 160);
+        } else {
+          showDreamEnd();
+          breakTimeout(wakeFromDream, 1350);
+        }
+      };
+      if (typeof jump.animate === "function") {
+        const anim = jump.animate(frames, { duration: 1050, easing: "cubic-bezier(.35,.05,.45,1)" });
+        anim.onfinish = finishJump;
+      } else {
+        breakTimeout(finishJump, 420);
+      }
+    };
+    breakTimeout(dogJump, 560);
+  }
+
+  function startEyesBreak() {
+    ephemeral.breakMode = "eyes";
+    const eyes = $("#break-eyes");
+    if (!eyes) return;
+    eyes.hidden = false;
+    eyes.classList.remove("is-closing", "is-dream", "is-opening", "is-awake");
+    const jump = $("#be-dog-jump");
+    const sleep = $("#be-dog-sleep");
+    if (jump) {
+      jump.hidden = false;
+      jump.style.opacity = "";
+      jump.style.transform = "";
+    }
+    if (sleep) {
+      sleep.hidden = true;
+      sleep.classList.remove("is-sleeping");
+    }
+    setDogCount(0, false);
+    const line = $("#be-dream-line");
+    if (line) line.textContent = "Вместо овец сегодня считаем собачек…";
+    void eyes.offsetWidth;
+    if (prefersReduced()) {
+      eyes.classList.add("is-awake");
+      return;
+    }
+    AUDIO.sfx("paper");
+    eyes.classList.add("is-closing");
+    breakTimeout(() => {
+      if (ephemeral.breakMode !== "eyes") return;
+      eyes.classList.add("is-dream");
+      breakTimeout(runDogDream, 380);
+    }, 1100);
+  }
+
+  function startWindowBreak() {
+    ephemeral.breakMode = "window";
+    const win = $("#break-window");
+    if (!win) return;
+    initBreakSnow();
+    win.hidden = false;
+    win.classList.remove("is-ready");
+    void win.offsetWidth;
+    AUDIO.sfx("page");
+    if (prefersReduced()) {
+      win.classList.add("is-ready");
+      return;
+    }
+    breakTimeout(() => {
+      if (ephemeral.breakMode !== "window") return;
+      AUDIO.sfx("bell");
+    }, 2350);
+    breakTimeout(() => {
+      if (ephemeral.breakMode !== "window" || win.hidden) return;
+      win.classList.add("is-ready");
+    }, 4700);
   }
 
   function openCase() {
@@ -2162,19 +2312,25 @@
 
   /* ---------- day transition ---------- */
   function showDayTransition(nextDay, onDone) {
-    transitionLayer.classList.remove("is-finale", "is-leaving");
+    clearTransitionTimers();
+    transitionLayer.classList.remove("is-finale", "is-leaving", "is-ready");
     transitionLayer.hidden = false;
     $("#transition-kicker").textContent = "СМЕНА ЗАКОНЧЕНА";
     const currentDay = nextDay - 1;
     const flip = $("#calendar-flip");
     flip.hidden = false;
     flip.innerHTML = `
+      <span class="cal-hanger" aria-hidden="true"><i></i><i></i></span>
+      <span class="cal-nail" aria-hidden="true"></span>
       <div class="calendar-page calendar-under" aria-hidden="true">
+        <span class="cal-eyelet cal-eyelet-a" aria-hidden="true"></span>
+        <span class="cal-eyelet cal-eyelet-b" aria-hidden="true"></span>
         <span class="calendar-month">ДЕКАБРЬ</span>
         <span class="calendar-day">${nextDay === 2 ? "30" : "31"}</span>
         <span class="calendar-note">смена продолжается</span>
+        <span class="cal-curl" aria-hidden="true"></span>
       </div>
-      <div class="calendar-page calendar-front">
+      <div class="calendar-page calendar-front" aria-hidden="true">
         <span class="cal-eyelet cal-eyelet-a" aria-hidden="true"></span>
         <span class="cal-eyelet cal-eyelet-b" aria-hidden="true"></span>
         <span class="calendar-month">ДЕКАБРЬ</span>
@@ -2186,31 +2342,41 @@
     $("#transition-title").textContent = nextDay === 2 ? "День второй" : "День третий";
     $("#transition-subtitle").textContent = DATA.dayNames[nextDay];
     $("#btn-transition-continue .btn-main-label").textContent = "Начать смену";
-    $("#btn-skip-transition").textContent = "Пропустить переход";
     AUDIO.sfx("page");
-    setTimeout(() => { if (!transitionLayer.hidden && !transitionLayer.classList.contains("is-finale")) AUDIO.sfx("bell"); }, 420);
+    const reduced = prefersReduced();
+    if (reduced) {
+      transitionLayer.classList.add("is-ready");
+    } else {
+      transitionTimeout(() => {
+        if (!transitionLayer.hidden && !transitionLayer.classList.contains("is-finale")) AUDIO.sfx("bell");
+      }, 760);
+      transitionTimeout(() => {
+        if (!transitionLayer.hidden && !transitionLayer.classList.contains("is-finale")) transitionLayer.classList.add("is-ready");
+      }, 1780);
+    }
     let leaving = false;
     const finish = () => {
       if (leaving) return;
       leaving = true;
+      clearTransitionTimers();
       const done = () => {
         transitionLayer.hidden = true;
-        transitionLayer.classList.remove("is-leaving");
+        transitionLayer.classList.remove("is-leaving", "is-ready");
         if (typeof onDone === "function") onDone();
       };
       if (prefersReduced()) { done(); return; }
       transitionLayer.classList.add("is-leaving");
-      setTimeout(done, 430);
+      setTimeout(done, 460);
     };
     $("#btn-transition-continue").onclick = finish;
-    $("#btn-skip-transition").onclick = finish;
   }
 
   function showFinaleTransition() {
     preloadDayAssets(3);
     app.dataset.tod = "night";
+    clearTransitionTimers();
     transitionLayer.hidden = false;
-    transitionLayer.classList.remove("is-leaving");
+    transitionLayer.classList.remove("is-leaving", "is-ready");
     transitionLayer.classList.add("is-finale");
     $("#transition-kicker").textContent = "КОРИДОР СТАНОВИТСЯ КОРОЧЕ";
     $("#calendar-flip").hidden = true;
@@ -2220,26 +2386,39 @@
     const finaleInner = transitionLayer.querySelector(".transition-inner");
     if (finaleInner) finaleInner.style.setProperty("--intro-count", String(lines.length));
     $("#btn-transition-continue .btn-main-label").textContent = "Войти в комнату";
-    $("#btn-skip-transition").textContent = "Пропустить";
-          const finish = () => {
+    if (prefersReduced()) {
+      transitionLayer.classList.add("is-ready");
+    } else {
+      // Шаги по коридору, дверь открывается с мягким колокольчиком.
+      transitionTimeout(() => {
+        if (!transitionLayer.hidden && transitionLayer.classList.contains("is-finale") && !transitionLayer.classList.contains("is-leaving")) AUDIO.sfx("steps");
+      }, 180);
+      transitionTimeout(() => {
+        if (!transitionLayer.hidden && transitionLayer.classList.contains("is-finale") && !transitionLayer.classList.contains("is-leaving")) AUDIO.sfx("bell");
+      }, 2050);
+      transitionTimeout(() => {
+        if (!transitionLayer.hidden && transitionLayer.classList.contains("is-finale") && !transitionLayer.classList.contains("is-leaving")) transitionLayer.classList.add("is-ready");
+      }, 2150 + lines.length * 620 + 520);
+    }
+    const finish = () => {
       if (transitionLayer.classList.contains("is-leaving")) return;
+      clearTransitionTimers();
       // Комнату показываем сразу под уходящей заставкой, иначе из-под неё
       // на миг выглядывает предыдущий экран (диалог с Варварой).
       enterFinale();
       if (prefersReduced()) {
         transitionLayer.hidden = true;
-        transitionLayer.classList.remove("is-finale", "is-leaving");
+        transitionLayer.classList.remove("is-finale", "is-leaving", "is-ready");
         return;
       }
       transitionLayer.classList.add("is-leaving");
       AUDIO.sfx("envelope");
       setTimeout(() => {
         transitionLayer.hidden = true;
-        transitionLayer.classList.remove("is-finale", "is-leaving");
+        transitionLayer.classList.remove("is-finale", "is-leaving", "is-ready");
       }, 640);
     };
     $("#btn-transition-continue").onclick = finish;
-    $("#btn-skip-transition").onclick = finish;
   }
 
   function enterFinale() {
@@ -2299,7 +2478,7 @@
     } else if (state.finale.letterOpened) {
       kicker.textContent = "1 января · 00:45";
       title.textContent = "Теперь к подарку.";
-      text[1].textContent = "Коробка стоит на столе и терпеливо ждёт. На крышке подарка — ваш рабочий номер, написанный от руки.";
+      text[1].textContent = "Коробка стоит на столе и терпеливо ждёт тебя. На крышке — твой рабочий номер, написанный от руки.";
       hint.textContent = "Коснитесь коробки с бантиком.";
     } else {
       kicker.textContent = "1 января · 00:45";
@@ -2489,7 +2668,6 @@
   /* ---------- gift ---------- */
   function keepsakeScores() {
     const f = state.flags;
-    const hasSecret = (id) => state.secrets.some((s) => s.id === id);
     const score = { postcard: 0, bell: 0, snowflake: 0 };
     // Открытка: помощь Асе + письмо, которое дошло или было сохранено.
     const asyaHelped = f.asyaMinutesSaved || f.asyaAppealAccepted || f.asyaLetterTaken
@@ -2508,11 +2686,8 @@
       if (f.minutesRecounted) score.postcard += 1;
       if (f.letterArchivedByRequest) score.postcard += 1;
     }
-    // Колокольчик: доверие архива, секреты и работа с делом.
+    // Колокольчик: доверие архива и работа с делом.
     if (f.ninaTrust) score.bell += 2;
-    if (hasSecret("drawer")) score.bell += 2;
-    if (hasSecret("archive")) score.bell += 2;
-    if (hasSecret("clock")) score.bell += 1;
     if (f.archiveFixed) score.bell += 1;
     if (f.archiveHonest) score.bell += 1;
     if (f.archiveNinthLeft) score.bell += 1;
@@ -2847,7 +3022,8 @@
     hideLayer(giftLayer);
     hideLayer(transitionLayer);
     hideLayer(offerLayer);
-    transitionLayer.classList.remove("is-finale", "is-leaving");
+    closeBreak();
+    transitionLayer.classList.remove("is-finale", "is-leaving", "is-ready");
     clearLayerTimers();
     if (ephemeral.dialogue) {
       if (ephemeral.dialogue.timer) clearInterval(ephemeral.dialogue.timer);
@@ -3194,6 +3370,8 @@
       AUDIO.sfx("click");
       restEyes();
     });
+    $("#btn-break-window-done").addEventListener("click", finishBreak);
+    $("#btn-break-eyes-done").addEventListener("click", finishBreak);
     $("#btn-close-document").addEventListener("click", closeDocument);
     $("#btn-close-compare").addEventListener("click", closeCompare);
     $("#btn-zoom-document").addEventListener("click", () => {
@@ -3244,10 +3422,6 @@
       if (typeof action === "function") action();
     });
 
-    $$("[data-secret]").forEach((button) => {
-      button.addEventListener("click", () => handleSecret(button.dataset.secret));
-    });
-
     caseScroll.addEventListener("click", (event) => {
       const docButton = event.target.closest("[data-open-doc]");
       if (docButton) { openDocument(docButton.dataset.openDoc); return; }
@@ -3276,7 +3450,8 @@
       } else if (!confirmLayer.hidden) {
         hideLayer(confirmLayer);
         ephemeral.confirmAction = null;
-      } else if (!documentLayer.hidden) closeDocument();
+      } else if (breakLayer && !breakLayer.hidden) closeBreak();
+      else if (!documentLayer.hidden) closeDocument();
       else if (!compareLayer.hidden) closeCompare();
       else if (!letterLayer.hidden) closeLetter();
       else if (!giftLayer.hidden) closeGift();
