@@ -13,11 +13,11 @@ GAME_DATA.cases.push({
     if (state.flags.letterIdentified) {
       return "Вы уже знаете, что письмо моё. — Пауза. — Хорошо. Тогда я скажу вслух: я не уверена, что хочу его читать.";
     }
-    if (state.flags.asyaMinutesSaved) {
-      return "В прошлый раз вы не отмахнулись от моих минут. Поэтому я пришла ещё раз. Сегодня у меня письмо. Кажется, моё.";
+    if (state.flags.asyaGiftGiven || state.flags.asyaGiftKept) {
+      return "В прошлый раз вы помогли мне с подарком. Поэтому я пришла ещё раз. Сегодня у меня письмо. Кажется, моё.";
     }
-    if (state.flags.asyaMinutesRefused) {
-      return "Я приходила с минутами. Вы, наверное, не помните. — Пауза. — Помните. Ладно. Сегодня у меня письмо.";
+    if (state.flags.asyaGiftSold) {
+      return "Я приходила с подарком. Вы, наверное, не помните. — Пауза. — Помните. Ладно. Сегодня у меня письмо.";
     }
     if (state.flags.letterArchived) {
       return "Вы отправили моё письмо в архив. Я не спорила. — Пауза. — Я пришла не спорить. Я пришла спросить, можно ли его достать.";
@@ -100,7 +100,7 @@ GAME_DATA.cases.push({
       id: "005-deliver",
       stamp: "ВЫДАНО",
       label: "Вручить письмо сегодня",
-      hint: "Человек пришёл. Остальное — формальность",
+      hint: "Ася получит письмо сегодня, не дожидаясь срока. Письмо больше не будет храниться в отделе.",
       showIf: function (state) { return !state.flags.letterArchived; },
       effects: { care: 3, ingenuity: 1 },
       relationship: { asya: 3, varga: -1 },
@@ -115,7 +115,7 @@ GAME_DATA.cases.push({
       id: "005-ontime",
       stamp: "ОСТАВЛЕНО ДО СРОКА",
       label: "Выдать ровно в срок",
-      hint: "Тридцать первое, 23:59. Она сама назначила этот срок",
+      hint: "Письмо останется в отделе до 31 декабря, 23:59. Ася сама выбрала этот срок и приедет за ним.",
       showIf: function (state) { return !state.flags.letterArchived; },
       effects: { principle: 3 },
       relationship: { varga: 2, asya: 1 },
@@ -130,7 +130,7 @@ GAME_DATA.cases.push({
       id: "005-peek",
       stamp: "РАЗРЕШЕНО ОЗНАКОМИТЬСЯ",
       label: "Дать прочитать сейчас, конверт — в срок",
-      hint: "Письмо уже нашло адресата. Конверт ещё соблюдает форму",
+      hint: "Ася прочитает письмо сейчас, но конверт останется в отделе до срока. Утром она решит, забирать ли его.",
       showIf: function (state) { return !state.flags.letterArchived; },
       effects: { ingenuity: 3, care: 2 },
       relationship: { asya: 2, nina: 1, varga: 1 },
@@ -145,7 +145,7 @@ GAME_DATA.cases.push({
       id: "005-ask",
       stamp: "СПРОШЕНО",
       label: "Показать ей отказ и спросить, что верно",
-      hint: "Требуется перевернуть заявление: под ним лежит второй лист",
+      hint: "Ася увидит свой неотданный отказ и сама решит, что делать. Письмо останется до срока.",
       requiresFlag: "asyaWithdrawalFound",
       showIf: function (state) { return !state.flags.letterArchived; },
       effects: { care: 2, principle: 2 },
@@ -161,7 +161,7 @@ GAME_DATA.cases.push({
       id: "005-retrieve",
       stamp: "ЗАТРЕБОВАНО ИЗ АРХИВА",
       label: "Затребовать письмо из архива",
-      hint: "Пункт 7: при установлении получателя выдача не зависит от срока",
+      hint: "Письмо достанут из архива и выдадут Асе сегодня. Архивная карточка изменится.",
       showIf: function (state) { return !!state.flags.letterArchived; },
       effects: { ingenuity: 3, principle: 1 },
       relationship: { nina: 2, varga: -1, asya: 2 },
@@ -176,7 +176,7 @@ GAME_DATA.cases.push({
       id: "005-leave",
       stamp: "ОСТАВЛЕНО В АРХИВЕ",
       label: "Оставить в архиве, как она решила",
-      hint: "Она сама отправила письмо туда. Не отменяйте её решение",
+      hint: "Письмо останется в архиве, как Ася и просила в заявлении. Она уедет без него.",
       showIf: function (state) { return !!state.flags.letterArchived; },
       effects: { principle: 3, care: 1 },
       relationship: { varga: 2, asya: -2, nina: 1 },
@@ -191,7 +191,7 @@ GAME_DATA.cases.push({
       id: "005-give-choice",
       stamp: "РЕШЕНИЕ ЗА ЗАЯВИТЕЛЕМ",
       label: "Отдать ей карточку и право решать",
-      hint: "Она уже подписывала отказ. Пусть выберет сама",
+      hint: "Ася получит карточку из архива и выберет сама, забирать письмо или нет. Решение останется за ней.",
       showIf: function (state) { return !!state.flags.letterArchived; },
       effects: { care: 3, curiosity: 1 },
       relationship: { asya: 2, nina: 1, varga: 1 },

@@ -273,11 +273,6 @@
   const compareStage = $("#compare-stage");
   const letterBody = $("#letter-body");
   const letterSign = $("#letter-sign");
-  const giftItemsEl = $("#gift-items");
-  const giftIntro = $("#gift-intro");
-  const giftOutro = $("#gift-outro");
-  const giftBoxVisual = $("#gift-box-visual");
-  const btnOpenGift = $("#btn-open-gift");
 
   const screenIds = {
     intro: screenIntro,
@@ -638,11 +633,30 @@
       if (DATA.dayEnd && DATA.dayEnd[day]) resolveAftermath(DATA.dayEnd[day]).forEach((line) => lines.push(line));
     } catch (_) {}
     collectLinePortraits(lines, urls);
+    // Перерыв с окном и силуэтом Деда Мороза нужен в любой день.
+    urls.add("assets/break/window-bg.webp");
+    urls.add("assets/break/santa-sleigh.webp");
+    urls.add("assets/illustrations/snowman-drawing.webp");
+    if (day >= 2) {
+      const curNum = 28 + (day - 1);
+      const nextNum = 28 + day;
+      urls.add("assets/illustrations/calendar-bg.webp");
+      urls.add(`assets/calendar/${curNum}.webp`);
+      urls.add(`assets/calendar/${nextNum}.webp`);
+      if (curNum <= 30) urls.add(`assets/calendar/sheet-${curNum}.webp`);
+      if (nextNum <= 30) urls.add(`assets/calendar/sheet-${nextNum}.webp`);
+    }
     if (day === 3) {
-      urls.add("assets/illustrations/corridor-bg.webp");
+      urls.add("assets/illustrations/corridor-final-bg.webp");
       urls.add("assets/illustrations/final-room.webp");
       urls.add("assets/paintings/1.webp");
       urls.add("assets/paintings/2.webp");
+      // Подарок и его впечатления: грузим заранее, чтобы не было задержки и мигания.
+      urls.add("assets/gift/box-closed.webp");
+      urls.add("assets/gift/box-open.webp");
+      urls.add("assets/gift/evening.webp");
+      urls.add("assets/gift/baking.webp");
+      urls.add("assets/gift/road.webp");
     }
     return [...urls];
   }
@@ -803,7 +817,10 @@
 
   function openSheet({ kicker = "СЛУЖЕБНАЯ ЗАПИСКА", title = "", html = "", buttons = [], mode = "", variant = "" }) {
     sheetKicker.textContent = kicker;
-    if (sheet) sheet.classList.toggle("is-project", variant === "project");
+    if (sheet) {
+      sheet.classList.toggle("is-project", variant === "project");
+      sheet.classList.toggle("is-painting", variant === "painting");
+    }
     const listClass = mode === "options" ? "sheet-options" : "settings-actions";
     sheetContent.innerHTML = `<h2>${title}</h2>${html}${buttons.length ? `<div class="${listClass}"></div>` : ""}`;
     const actionWrap = sheetContent.querySelector(`.${listClass}`);
@@ -963,7 +980,7 @@
     deskLayer.classList.add("is-open");
     deskPanel.classList.remove("is-fresh", "is-swapping");
     renderDeskPanel(view, { stagger: prefersReduced() ? "0s" : "1.2s" });
-    AUDIO.sfx("click");
+    AUDIO.sfx("envelopeOpen");
   }
 
   function closeDesk() {
@@ -1402,10 +1419,10 @@
   const ROOM_PAINTINGS = {
     1: {
       kicker: "ПАСХАЛКА · КАРТИНА У КАМИНА",
-      title: "«Новым годом, пупсик»",
+      title: "«С новым годом, пупсик»",
       img: "assets/paintings/1.webp",
       alt: "Картина над камином: человек в новогоднем колпаке",
-      caption: "Новым годом, пупсик · портрет из архива",
+      caption: "с новым годом пупсик",
       paragraphs: [
         "Большой портрет над камином смотрит на вас с той же строгостью, с какой вы закрывали девятое дело. Праздник праздником, а порядок нужен.",
         "Надпись на картине похожа на тост, который никто не репетировал. В отделе кадров говорят, что автор неизвестен. В бухгалтерии — что автор в отпуске."
@@ -1413,10 +1430,10 @@
     },
     2: {
       kicker: "ПАСХАЛКА · КАРТИНА У КАМИНА",
-      title: "Санта на перерыве",
+      title: "«Дед Мороз и зеленка»",
       img: "assets/paintings/2.webp",
-      alt: "Картина у камина: Дед Мороз с ёлочкой",
-      caption: "Санта на перерыве · портрет из архива",
+      alt: "Картина у камина: Дед Мороз и зелёный персонаж с бокалом",
+      caption: "дед мороз и зеленка",
       paragraphs: [
         "Вторая картина меньше первой, но смотрит так же внимательно. Дед Мороз на ней будто зашёл погреться и остался до конца смены.",
         "Если долго смотреть на огонь в камине, кажется, что картина подмигивает. Мы не проверяли. Но на всякий случай кивните ей в ответ."
@@ -1431,12 +1448,19 @@
     openSheet({
       kicker: painting.kicker,
       title: painting.title,
-      html: `<div class="cat-note">
-        <figure class="cat-note-photo">
-          <img src="${painting.img}" alt="${painting.alt}" loading="lazy" decoding="async">
+      variant: "painting",
+      html: `<div class="painting-note">
+        <figure class="painting-note-photo">
+          <span class="painting-photo-wrap">
+            <img src="${painting.img}" alt="${painting.alt}" loading="lazy" decoding="async">
+            <span class="painting-photo-garland" aria-hidden="true"></span>
+            <span class="painting-photo-bow" aria-hidden="true"></span>
+          </span>
           <figcaption>${painting.caption}</figcaption>
         </figure>
-        ${painting.paragraphs.map((text) => `<p>${text}</p>`).join("")}
+        <div class="painting-note-text">
+          ${painting.paragraphs.map((text) => `<p>${text}</p>`).join("")}
+        </div>
       </div>`,
       buttons: [{ label: "Вернуться к камину", primary: true }]
     });
@@ -1503,8 +1527,10 @@
       if (label) label.textContent = FATIGUE_LABELS[level - 1] || FATIGUE_LABELS[0];
       badge.dataset.level = String(level);
     });
-    const rest = $("#btn-case-rest");
-    if (rest) rest.hidden = level === 0;
+    ["#btn-case-rest", "#btn-doc-rest", "#btn-compare-rest"].forEach((selector) => {
+      const rest = $(selector);
+      if (rest) rest.hidden = level === 0;
+    });
   }
 
   function resetFatigue(silent) {
@@ -1528,30 +1554,7 @@
     else if (before < FATIGUE_STEPS[2] && state.fatigue >= FATIGUE_STEPS[2]) toast(FATIGUE_NOTES[2], "СТРОКИ ПЛЫВУТ");
   }
 
-  /* ---------- перерыв: окно и сон с собачками ---------- */
-  function dogWord(n) {
-    const mod10 = n % 10;
-    const mod100 = n % 100;
-    if (mod10 === 1 && mod100 !== 11) return "собачка";
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "собачки";
-    return "собачек";
-  }
-
-  function setDogCount(n, pop = true) {
-    const value = $("#be-count-value");
-    const word = $("#be-count-word");
-    if (!value || !word) return;
-    value.textContent = String(n);
-    word.textContent = dogWord(n);
-    $$("#be-paws i").forEach((paw, i) => paw.classList.toggle("is-on", i < n));
-    if (pop && !prefersReduced() && typeof value.animate === "function") {
-      value.animate(
-        [{ transform: "scale(1.35)", opacity: .4 }, { transform: "scale(1)", opacity: 1 }],
-        { duration: 320, easing: "cubic-bezier(.2,.8,.3,1.2)" }
-      );
-    }
-  }
-
+  /* ---------- перерыв: окно ---------- */
   function initBreakSnow() {
     const holder = $("#bw-snow");
     if (!holder || holder.childElementCount) return;
@@ -1568,28 +1571,19 @@
 
   function resetBreakStage() {
     const win = $("#break-window");
-    const eyes = $("#break-eyes");
     if (win) {
       win.hidden = true;
-      win.classList.remove("is-ready");
+      win.classList.remove("is-playing", "is-flying", "is-ready");
     }
-    if (eyes) {
-      eyes.hidden = true;
-      eyes.classList.remove("is-closing", "is-dream", "is-opening", "is-awake");
+    const note = $("#break-transition-note");
+    if (note) {
+      note.hidden = true;
+      note.classList.remove("is-visible");
     }
-    setDogCount(0, false);
-    const line = $("#be-dream-line");
-    if (line) line.textContent = "Вместо овец сегодня считаем собачек…";
-    const jump = $("#be-dog-jump");
-    const sleep = $("#be-dog-sleep");
-    if (jump) {
-      jump.hidden = false;
-      jump.style.opacity = "";
-      jump.style.transform = "";
-    }
-    if (sleep) {
-      sleep.hidden = true;
-      sleep.classList.remove("is-sleeping");
+    const dialogue = $("#break-window-dialogue");
+    if (dialogue) {
+      dialogue.hidden = true;
+      dialogue.textContent = "";
     }
   }
 
@@ -1602,10 +1596,26 @@
     breakLayer.classList.remove("is-open");
     void breakLayer.offsetWidth;
     breakLayer.classList.add("is-open");
-    // Вариант перерыва выбирается случайно: окно или сон с собачками.
-    const mode = Math.random() < 0.5 ? "window" : "eyes";
-    if (mode === "window") startWindowBreak();
-    else startEyesBreak();
+    const note = $("#break-transition-note");
+    if (prefersReduced()) {
+      if (note) note.hidden = true;
+      startWindowBreak();
+      return;
+    }
+    // Сначала пауза с текстом: его нужно успеть прочитать до перехода к окну.
+    ephemeral.breakMode = "transition";
+    if (note) {
+      note.hidden = false;
+      requestAnimationFrame(() => note.classList.add("is-visible"));
+    }
+    breakTimeout(() => {
+      if (!breakLayer || breakLayer.hidden) return;
+      if (note) note.classList.remove("is-visible");
+      startWindowBreak();
+      breakTimeout(() => {
+        if (note && breakLayer && !breakLayer.hidden) note.hidden = true;
+      }, 900);
+    }, 3300);
   }
 
   function closeBreak() {
@@ -1626,122 +1636,35 @@
     openBreak();
   }
 
-  function showDreamEnd() {
-    const jump = $("#be-dog-jump");
-    const sleep = $("#be-dog-sleep");
-    if (jump) jump.hidden = true;
-    if (sleep) {
-      sleep.hidden = false;
-      sleep.classList.add("is-sleeping");
-    }
-    setDogCount(5, false);
-    const line = $("#be-dream-line");
-    if (line) line.textContent = "Пять собачек. Можно открывать глаза.";
-  }
-
-  function wakeFromDream() {
-    if (ephemeral.breakMode !== "eyes") return;
-    const eyes = $("#break-eyes");
-    if (!eyes) return;
-    eyes.classList.add("is-opening");
-    breakTimeout(() => {
-      if (ephemeral.breakMode !== "eyes") return;
-      eyes.classList.remove("is-closing", "is-opening", "is-dream");
-      eyes.classList.add("is-awake");
-    }, 1020);
-  }
-
-  function runDogDream() {
-    if (ephemeral.breakMode !== "eyes") return;
-    const total = 5;
-    const jump = $("#be-dog-jump");
-    if (!jump) return;
-    let count = 0;
-    const dogJump = () => {
-      if (ephemeral.breakMode !== "eyes") return;
-      count += 1;
-      setDogCount(count);
-      const frames = [
-        { transform: "translate3d(-150%, 26%, 0) rotate(-12deg) scale(.86)", opacity: 0 },
-        { transform: "translate3d(-62%, -42%, 0) rotate(-5deg) scale(1)", opacity: 1, offset: .28 },
-        { transform: "translate3d(10%, -72%, 0) rotate(3deg) scale(1.05)", opacity: 1, offset: .52 },
-        { transform: "translate3d(86%, -38%, 0) rotate(10deg) scale(.98)", opacity: 1, offset: .78 },
-        { transform: "translate3d(160%, 26%, 0) rotate(16deg) scale(.86)", opacity: 0 }
-      ];
-      const finishJump = () => {
-        if (ephemeral.breakMode !== "eyes") return;
-        if (count < total) {
-          breakTimeout(dogJump, 160);
-        } else {
-          showDreamEnd();
-          breakTimeout(wakeFromDream, 1350);
-        }
-      };
-      if (typeof jump.animate === "function") {
-        const anim = jump.animate(frames, { duration: 1050, easing: "cubic-bezier(.35,.05,.45,1)" });
-        anim.onfinish = finishJump;
-      } else {
-        breakTimeout(finishJump, 420);
-      }
-    };
-    breakTimeout(dogJump, 560);
-  }
-
-  function startEyesBreak() {
-    ephemeral.breakMode = "eyes";
-    const eyes = $("#break-eyes");
-    if (!eyes) return;
-    eyes.hidden = false;
-    eyes.classList.remove("is-closing", "is-dream", "is-opening", "is-awake");
-    const jump = $("#be-dog-jump");
-    const sleep = $("#be-dog-sleep");
-    if (jump) {
-      jump.hidden = false;
-      jump.style.opacity = "";
-      jump.style.transform = "";
-    }
-    if (sleep) {
-      sleep.hidden = true;
-      sleep.classList.remove("is-sleeping");
-    }
-    setDogCount(0, false);
-    const line = $("#be-dream-line");
-    if (line) line.textContent = "Вместо овец сегодня считаем собачек…";
-    void eyes.offsetWidth;
-    if (prefersReduced()) {
-      eyes.classList.add("is-awake");
-      return;
-    }
-    AUDIO.sfx("paper");
-    eyes.classList.add("is-closing");
-    breakTimeout(() => {
-      if (ephemeral.breakMode !== "eyes") return;
-      eyes.classList.add("is-dream");
-      breakTimeout(runDogDream, 380);
-    }, 1100);
-  }
-
   function startWindowBreak() {
     ephemeral.breakMode = "window";
     const win = $("#break-window");
     if (!win) return;
     initBreakSnow();
     win.hidden = false;
-    win.classList.remove("is-ready");
+    win.classList.remove("is-ready", "is-flying");
     void win.offsetWidth;
+    win.classList.add("is-playing");
     AUDIO.sfx("page");
     if (prefersReduced()) {
       win.classList.add("is-ready");
       return;
     }
+    // Звук «хо-хо-хо» и силуэт Деда Мороза, пролетающий за окном.
     breakTimeout(() => {
-      if (ephemeral.breakMode !== "window") return;
-      AUDIO.sfx("bell");
-    }, 2350);
+      if (ephemeral.breakMode !== "window" || win.hidden) return;
+      win.classList.add("is-flying");
+      AUDIO.sfx("hoHoHo");
+      const dialogue = $("#break-window-dialogue");
+      if (dialogue) {
+        dialogue.hidden = false;
+        dialogue.textContent = "— Это ещё что такое?.. — Вы прищуриваетесь. Кто-то в санях только что пролетел прямо перед окном. Настоящий Дед Мороз? Вот так, среди ночи?";
+      }
+    }, 1900);
     breakTimeout(() => {
       if (ephemeral.breakMode !== "window" || win.hidden) return;
       win.classList.add("is-ready");
-    }, 4700);
+    }, 6600);
   }
 
   function openCase() {
@@ -1909,6 +1832,14 @@
     return `<div class="document-body">${(doc.body || []).map((p) => `<p>${replaceTokens(p)}</p>`).join("")}</div>`;
   }
 
+  function documentIllustrationMarkup(doc) {
+    if (!doc.illustration) return "";
+    return `<figure class="document-illustration">
+      <img src="${escapeHTML(doc.illustration.src)}" alt="${escapeHTML(doc.illustration.alt || "")}" draggable="false" decoding="async">
+      ${doc.illustration.caption ? `<figcaption>${escapeHTML(doc.illustration.caption)}</figcaption>` : ""}
+    </figure>`;
+  }
+
   function renderDocument(doc) {
     const zoomed = !!state.settings.documentZoom;
     $("#document-viewer-title").textContent = `${doc.kind} · № ${doc.number}`;
@@ -1922,6 +1853,7 @@
       <h1 class="document-title">${escapeHTML(doc.title)}</h1>
       ${documentFieldsMarkup(doc.fields)}
       ${documentBodyMarkup(doc)}
+      ${documentIllustrationMarkup(doc)}
       ${doc.note ? `<div class="document-note">${escapeHTML(replaceTokens(doc.note))}</div>` : ""}
       <div class="document-sign-row">
         <div class="document-sign"><span>Подпись</span><b>${ART.signature(doc.signature) || escapeHTML(doc.signature || "—")}</b></div>
@@ -1945,6 +1877,7 @@
         <h1 class="document-title">${escapeHTML(doc.title)}</h1>
         ${documentFieldsMarkup(doc.fields)}
         ${documentBodyMarkup(doc)}
+        ${documentIllustrationMarkup(doc)}
       </article>`).join("");
     compareStage.scrollTop = 0;
     showLayer(compareLayer);
@@ -2018,6 +1951,15 @@
   function openAudit(caseId) {
     const c = DATA.cases.find((item) => item.id === caseId) || currentCase();
     if (!c.audit) return;
+    const auditOptions = c.audit.options.slice();
+    for (let i = auditOptions.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [auditOptions[i], auditOptions[j]] = [auditOptions[j], auditOptions[i]];
+    }
+    if (auditOptions.length > 1 && auditOptions[0].id === c.audit.correct) {
+      const j = 1 + Math.floor(Math.random() * (auditOptions.length - 1));
+      [auditOptions[0], auditOptions[j]] = [auditOptions[j], auditOptions[0]];
+    }
     if (state.flags[c.audit.flag]) {
       openSheet({
         kicker: "СВЕРКА ПРОВЕДЕНА",
@@ -2032,7 +1974,7 @@
       title: c.audit.question,
       html: `<p>Выберите то, что подтверждается документами.</p>`,
       mode: "options",
-      buttons: c.audit.options.map((option) => ({
+      buttons: auditOptions.map((option) => ({
         label: option.text,
         close: false,
         action: () => answerAudit(c.id, option.id)
@@ -2313,46 +2255,59 @@
   /* ---------- day transition ---------- */
   function showDayTransition(nextDay, onDone) {
     clearTransitionTimers();
-    transitionLayer.classList.remove("is-finale", "is-leaving", "is-ready");
+    transitionLayer.classList.remove("is-finale", "is-leaving", "is-ready", "is-walking", "is-blackout");
     transitionLayer.hidden = false;
-    $("#transition-kicker").textContent = "СМЕНА ЗАКОНЧЕНА";
+    app.dataset.tod = "night";
     const currentDay = nextDay - 1;
-    const flip = $("#calendar-flip");
-    flip.hidden = false;
-    flip.innerHTML = `
-      <span class="cal-hanger" aria-hidden="true"><i></i><i></i></span>
-      <span class="cal-nail" aria-hidden="true"></span>
-      <div class="calendar-page calendar-under" aria-hidden="true">
-        <span class="cal-eyelet cal-eyelet-a" aria-hidden="true"></span>
-        <span class="cal-eyelet cal-eyelet-b" aria-hidden="true"></span>
-        <span class="calendar-month">ДЕКАБРЬ</span>
-        <span class="calendar-day">${nextDay === 2 ? "30" : "31"}</span>
-        <span class="calendar-note">смена продолжается</span>
-        <span class="cal-curl" aria-hidden="true"></span>
-      </div>
-      <div class="calendar-page calendar-front" aria-hidden="true">
-        <span class="cal-eyelet cal-eyelet-a" aria-hidden="true"></span>
-        <span class="cal-eyelet cal-eyelet-b" aria-hidden="true"></span>
-        <span class="calendar-month">ДЕКАБРЬ</span>
-        <span class="calendar-day">${currentDay === 1 ? "29" : "30"}</span>
-        <span class="calendar-note">снег · ветер · незавершённое</span>
-        <span class="cal-curl" aria-hidden="true"></span>
-      </div>
-      <span class="cal-spine" aria-hidden="true"><i></i><i></i></span>`;
+    const pad = $("#calendar-pad");
+    const sheet = $("#calendar-sheet");
+    const padWrap = $("#calendar-pad-wrap");
+    // День 1 — это листок «29», день 2 — «30», день 3 — «31».
+    const calNum = (day) => 28 + day;
+    const setPad = (day) => { if (pad) pad.src = `assets/calendar/${calNum(day)}.webp`; };
+    const setSheet = (day) => { if (sheet) sheet.src = `assets/calendar/sheet-${calNum(day)}.webp`; };
+    setPad(currentDay);
+    setSheet(currentDay);
+    if (padWrap) padWrap.classList.remove("is-tearing", "is-swapped");
+    if (pad) { pad.style.animation = "none"; void pad.offsetWidth; pad.style.animation = ""; }
+    // Листок появляется только в момент отрывания; на календаре видна сама страница.
+    if (sheet) sheet.style.display = "none";
+    $("#transition-kicker").textContent = "СМЕНА ЗАКОНЧЕНА";
     $("#transition-title").textContent = nextDay === 2 ? "День второй" : "День третий";
     $("#transition-subtitle").textContent = DATA.dayNames[nextDay];
+    const continueBtn = $("#btn-transition-continue");
+    continueBtn.disabled = false;
     $("#btn-transition-continue .btn-main-label").textContent = "Начать смену";
-    AUDIO.sfx("page");
-    const reduced = prefersReduced();
-    if (reduced) {
+    if (prefersReduced()) {
+      setPad(nextDay);
+      if (sheet) sheet.style.display = "none";
       transitionLayer.classList.add("is-ready");
     } else {
+      AUDIO.sfx("page");
       transitionTimeout(() => {
-        if (!transitionLayer.hidden && !transitionLayer.classList.contains("is-finale")) AUDIO.sfx("bell");
-      }, 760);
+        if (transitionLayer.hidden || transitionLayer.classList.contains("is-finale")) return;
+        if (sheet) {
+          setSheet(currentDay);
+          sheet.style.display = "";
+          sheet.style.animation = "none";
+          void sheet.offsetWidth;
+          sheet.style.animation = "";
+        }
+        if (padWrap) padWrap.classList.add("is-tearing");
+        AUDIO.sfx("calendar");
+      }, 620);
+      transitionTimeout(() => {
+        if (transitionLayer.hidden || transitionLayer.classList.contains("is-finale")) return;
+        setPad(nextDay);
+        if (sheet) sheet.style.display = "none";
+        if (padWrap) {
+          padWrap.classList.remove("is-tearing");
+          padWrap.classList.add("is-swapped");
+        }
+      }, 1680);
       transitionTimeout(() => {
         if (!transitionLayer.hidden && !transitionLayer.classList.contains("is-finale")) transitionLayer.classList.add("is-ready");
-      }, 1780);
+      }, 1980);
     }
     let leaving = false;
     const finish = () => {
@@ -2368,7 +2323,7 @@
       transitionLayer.classList.add("is-leaving");
       setTimeout(done, 460);
     };
-    $("#btn-transition-continue").onclick = finish;
+    continueBtn.onclick = finish;
   }
 
   function showFinaleTransition() {
@@ -2376,49 +2331,51 @@
     app.dataset.tod = "night";
     clearTransitionTimers();
     transitionLayer.hidden = false;
-    transitionLayer.classList.remove("is-leaving", "is-ready");
+    transitionLayer.classList.remove("is-leaving", "is-ready", "is-walking", "is-blackout");
     transitionLayer.classList.add("is-finale");
-    $("#transition-kicker").textContent = "КОРИДОР СТАНОВИТСЯ КОРОЧЕ";
-    $("#calendar-flip").hidden = true;
-    $("#transition-title").textContent = "Вас, кажется, ждали.";
-    const lines = DATA.finaleIntro || ["Коридор становится короче. В конце — дверь, которой не было на плане."];
+    $("#transition-kicker").textContent = "КОНЕЦ СМЕНЫ";
+    $("#transition-title").textContent = "Дверь в конце коридора";
+    const lines = DATA.finaleIntro || ["Смена закончилась. В конце коридора горит дверь."];
     $("#transition-subtitle").innerHTML = lines.map((line, i) => `<span class="finale-intro-line" style="--i:${i}">${escapeHTML(line)}</span>`).join("");
     const finaleInner = transitionLayer.querySelector(".transition-inner");
     if (finaleInner) finaleInner.style.setProperty("--intro-count", String(lines.length));
-    $("#btn-transition-continue .btn-main-label").textContent = "Войти в комнату";
+    const continueBtn = $("#btn-transition-continue");
+    continueBtn.disabled = false;
+    $("#btn-transition-continue .btn-main-label").textContent = "Войти";
     if (prefersReduced()) {
       transitionLayer.classList.add("is-ready");
     } else {
-      // Шаги по коридору, дверь открывается с мягким колокольчиком.
-      transitionTimeout(() => {
-        if (!transitionLayer.hidden && transitionLayer.classList.contains("is-finale") && !transitionLayer.classList.contains("is-leaving")) AUDIO.sfx("steps");
-      }, 180);
-      transitionTimeout(() => {
-        if (!transitionLayer.hidden && transitionLayer.classList.contains("is-finale") && !transitionLayer.classList.contains("is-leaving")) AUDIO.sfx("bell");
-      }, 2050);
       transitionTimeout(() => {
         if (!transitionLayer.hidden && transitionLayer.classList.contains("is-finale") && !transitionLayer.classList.contains("is-leaving")) transitionLayer.classList.add("is-ready");
-      }, 2150 + lines.length * 620 + 520);
+      }, 420);
     }
     const finish = () => {
-      if (transitionLayer.classList.contains("is-leaving")) return;
+      if (transitionLayer.classList.contains("is-leaving") || transitionLayer.classList.contains("is-walking")) return;
       clearTransitionTimers();
-      // Комнату показываем сразу под уходящей заставкой, иначе из-под неё
-      // на миг выглядывает предыдущий экран (диалог с Варварой).
-      enterFinale();
       if (prefersReduced()) {
+        enterFinale();
         transitionLayer.hidden = true;
-        transitionLayer.classList.remove("is-finale", "is-leaving", "is-ready");
+        transitionLayer.classList.remove("is-finale", "is-leaving", "is-ready", "is-walking", "is-blackout");
         return;
       }
-      transitionLayer.classList.add("is-leaving");
-      AUDIO.sfx("envelope");
-      setTimeout(() => {
-        transitionLayer.hidden = true;
-        transitionLayer.classList.remove("is-finale", "is-leaving", "is-ready");
-      }, 640);
+      continueBtn.disabled = true;
+      transitionLayer.classList.add("is-walking");
+      AUDIO.sfx("stepsCorridor");
+      transitionTimeout(() => {
+        transitionLayer.classList.add("is-blackout");
+        AUDIO.sfx("doorOpen");
+      }, 2750);
+      transitionTimeout(() => {
+        enterFinale();
+        transitionLayer.classList.add("is-leaving");
+        transitionTimeout(() => {
+          transitionLayer.hidden = true;
+          transitionLayer.classList.remove("is-finale", "is-leaving", "is-ready", "is-walking", "is-blackout");
+          continueBtn.disabled = false;
+        }, 700);
+      }, 3250);
     };
-    $("#btn-transition-continue").onclick = finish;
+    continueBtn.onclick = finish;
   }
 
   function enterFinale() {
@@ -2442,11 +2399,12 @@
     giftButton.disabled = !state.finale.letterOpened;
     $("#gift-room-tag").textContent = !state.finale.letterOpened
       ? "СНАЧАЛА ПИСЬМО"
-      : state.finale.giftOpened && state.finale.itemsRevealed >= 3
+      : state.finale.giftOpened && state.finale.itemsRevealed >= 1
         ? "ПОСМОТРЕТЬ ПОДАРОК"
         : "ОТКРЫТЬ ПОДАРОК";
     const stayed = !!state.finale.finished;
     screenFinale.classList.toggle("stay-minute", stayed);
+    renderFinaleObjectsOnly();
     AUDIO.setFireBoost(stayed ? 1.12 : 1);
     setMusicThemeForScreen("finale");
     updateFinaleCopy();
@@ -2470,7 +2428,7 @@
       return;
     }
     finalActions.hidden = true;
-    if (state.finale.letterOpened && state.finale.giftOpened && state.finale.itemsRevealed > 0) {
+    if (state.finale.letterOpened && state.finale.giftOpened && state.finale.itemsRevealed >= 1) {
       kicker.textContent = "1 января · 00:45";
       title.textContent = "Вот и всё.";
       text[1].textContent = "За окном идёт снег, печь дышит, а где-то в коридоре часы наконец показывают верное время. Внутри спокойно и уютно.";
@@ -2491,7 +2449,7 @@
   /* ---------- final letter ---------- */
   function selectMemories() {
     const priority = [
-      ["asyaMinutesSaved", "asya"], ["asyaMinutesRefused", "asya"], ["minutesRecounted", "asya"], ["minutesFund", "asya"],
+      ["asyaGiftGiven", "asya"], ["asyaGiftKept", "asya"], ["asyaGiftSold", "asya"], ["giftToFund", "asya"],
       ["letterDelivered", "letter"], ["letterReadEarly", "letter"], ["letterOnTime", "letter"], ["letterRetrieved", "letter"],
       ["letterArchivedByRequest", "letter"], ["letterSaved", "letter"], ["letterArchived", "letter"], ["letterReturned", "letter"],
       ["orderChallenged", "order"], ["orderLoophole", "order"], ["orderRegistered", "order"], ["orderComplied", "order"],
@@ -2666,66 +2624,67 @@
   }
 
   /* ---------- gift ---------- */
-  function keepsakeScores() {
+  function currentGiftChoice() {
     const f = state.flags;
-    const score = { postcard: 0, bell: 0, snowflake: 0 };
-    // Открытка: помощь Асе + письмо, которое дошло или было сохранено.
-    const asyaHelped = f.asyaMinutesSaved || f.asyaAppealAccepted || f.asyaLetterTaken
-      || f.letterReadEarly || f.asyaChoiceRespected;
-    const letterWithAsya = f.letterSaved || f.letterIdentified || f.letterDelivered
-      || f.letterReadEarly || f.letterOnTime || f.letterRetrieved || f.asyaLetterTaken;
-    if (asyaHelped && letterWithAsya) {
-      if (f.asyaMinutesSaved) score.postcard += 2;
-      if (f.asyaAppealAccepted) score.postcard += 2;
-      if (f.asyaLetterTaken) score.postcard += 2;
-      if (f.asyaChoiceRespected) score.postcard += 2;
-      if (f.letterReadEarly) score.postcard += 1;
-      if (f.letterOnTime) score.postcard += 1;
-      if (f.letterDelivered) score.postcard += 1;
-      if (f.letterRetrieved) score.postcard += 1;
-      if (f.minutesRecounted) score.postcard += 1;
-      if (f.letterArchivedByRequest) score.postcard += 1;
+    return f.finalChoice || (f.finalKey ? "key" : f.finalSeeds ? "seeds" : "ticket");
+  }
+
+  function chooseGift() {
+    const choice = currentGiftChoice();
+    return DATA.gift.items[choice] || DATA.gift.items.ticket;
+  }
+
+  function fillGiftCard(item) {
+    const img = $("#gift-reveal-img");
+    if (giftLayer) giftLayer.dataset.gift = item.id || "evening";
+    if (img) {
+      img.src = item.image;
+      img.alt = item.name;
     }
-    // Колокольчик: доверие архива и работа с делом.
-    if (f.ninaTrust) score.bell += 2;
-    if (f.archiveFixed) score.bell += 1;
-    if (f.archiveHonest) score.bell += 1;
-    if (f.archiveNinthLeft) score.bell += 1;
-    if (f.orderChallenged || f.orderRegistered) score.bell += 1;
-    // Снежинка: дело снеговика.
-    if (f.snowmanDayOff || f.snowmanRemote || f.snowmanSeasonal) score.snowflake += 3;
-    if (f.snowmanRefused) score.snowflake = Math.max(0, score.snowflake - 1);
-    const order = [["postcard", 1], ["bell", 2], ["snowflake", 3]];
-    let best = { id: "tea", score: 0 };
-    order.forEach(([id]) => {
-      if (score[id] > best.score) best = { id, score: score[id] };
-    });
-    return best.id;
+    $("#gift-reveal-kicker").textContent = item.kicker;
+    $("#gift-reveal-title").textContent = item.name;
+    $("#gift-reveal-story").textContent = item.story;
+    $("#gift-reveal-why").textContent = item.why;
+    const meta = $("#gift-reveal-meta");
+    if (meta) meta.innerHTML = (item.meta || []).map((text) => `<span>${escapeHTML(text)}</span>`).join("");
+    const inside = $("#gift-reveal-inside");
+    if (inside) inside.innerHTML = (item.inside || []).map((text) => `<li>${escapeHTML(text)}</li>`).join("");
+    const plan = $("#gift-reveal-plan");
+    if (plan) {
+      plan.innerHTML = item.plan && item.plan.length
+        ? `<h3>${escapeHTML(item.planTitle || "Как это устроено")}</h3><ol>${item.plan.map((text) => `<li>${escapeHTML(text)}</li>`).join("")}</ol>`
+        : "";
+    }
   }
 
-  function chooseGifts() {
-    const trait = topTrait();
-    const primaryId = DATA.traits[trait].gift;
-    const keepsakeId = keepsakeScores();
-    const choice = state.flags.finalChoice || (state.flags.finalKey ? "key" : state.flags.finalSeeds ? "seeds" : "ticket");
-    const futureId = choice === "key" ? "key" : choice === "seeds" ? "seeds" : "ticket";
-    return [DATA.gift.items[primaryId], DATA.gift.items[keepsakeId], DATA.gift.items[futureId]].filter(Boolean);
-  }
-
-  function giftCardMarkup(item, index) {
-    return `<article class="gift-item" data-gift-index="${index}" style="--i:${index}">
-      <span class="gift-item-seal" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span>
-      <div class="gift-item-head">
-        <div class="gift-icon-wrap">${ART.giftIcon(item.illustration)}</div>
-        <div class="gift-item-heading">
-          <span class="gift-item-kicker">${escapeHTML(item.kicker)} · ${String(index + 1).padStart(2, "0")}</span>
-          <span class="gift-item-title">${escapeHTML(item.name)}</span>
-          <span class="gift-item-short">${escapeHTML(item.short)}</span>
-        </div>
-      </div>
-      <p class="gift-item-story">${escapeHTML(item.story)}</p>
-      <p class="gift-item-why">${escapeHTML(item.why)}</p>
-    </article>`;
+  function showGiftCard(item, animate = true) {
+    const reveal = $("#gift-reveal");
+    const scene = $("#gift-scene");
+    const smooth = !!animate && !prefersReduced();
+    fillGiftCard(item);
+    if (scene) {
+      if (smooth) {
+        scene.classList.add("is-revealing");
+        ephemeral.giftTimers.push(setTimeout(() => {
+          if (scene) {
+            scene.hidden = true;
+            scene.classList.remove("is-revealing", "is-blurred");
+          }
+        }, 1100));
+      } else {
+        scene.hidden = true;
+        scene.classList.remove("is-revealing", "is-blurred");
+      }
+    }
+    if (!reveal) return;
+    reveal.hidden = false;
+    reveal.classList.remove("is-shown");
+    if (!smooth) {
+      reveal.classList.add("is-shown");
+      return;
+    }
+    void reveal.offsetWidth;
+    reveal.classList.add("is-shown");
   }
 
   function openGift() {
@@ -2738,98 +2697,118 @@
     giftLayer.classList.remove("is-fresh");
     void giftLayer.offsetWidth;
     giftLayer.classList.add("is-fresh");
-    giftBoxVisual.classList.remove("is-open");
-    giftItemsEl.innerHTML = "";
-    giftOutro.hidden = true;
-    giftIntro.textContent = DATA.gift.intro;
-    const items = chooseGifts();
-    const stored = Number(state.finale.itemsRevealed) || 0;
-    const preRevealed = state.flags.parcelOpened ? 1 : 0;
-    const revealed = clamp(Math.max(stored, preRevealed), 0, 3);
-    if (revealed > stored) {
-      state.finale.itemsRevealed = revealed;
-      saveState();
+    const scene = $("#gift-scene");
+    const boxWrap = $("#gift-box-wrap");
+    const reveal = $("#gift-reveal");
+    const btnOpen = $("#btn-open-gift");
+    const closedImg = $("#gift-box-closed");
+    const openImg = $("#gift-box-open");
+    const item = chooseGift();
+    if (giftLayer) giftLayer.dataset.gift = item.id || "evening";
+    if (closedImg && DATA.gift.boxClosed) closedImg.src = DATA.gift.boxClosed;
+    if (openImg && DATA.gift.boxOpen) openImg.src = DATA.gift.boxOpen;
+    if (boxWrap) boxWrap.classList.remove("is-opening");
+    if (scene) {
+      scene.hidden = false;
+      scene.classList.remove("is-blurred", "is-revealing");
     }
-    if (preRevealed && revealed < 3) {
-      giftIntro.textContent = "Одна вещь уже знакома вам по посылке. Остальные две сейчас посмотрим…";
+    if (reveal) {
+      reveal.hidden = true;
+      reveal.classList.remove("is-shown");
     }
-    btnOpenGift.hidden = revealed >= 3;
-    btnOpenGift.disabled = false;
-    btnOpenGift.querySelector(".btn-main-label").textContent = revealed > 0 ? "Продолжить распаковку" : "Развернуть подарок";
-    if (revealed > 0) giftBoxVisual.classList.add("is-open");
-    for (let i = 0; i < revealed && i < items.length; i++) {
-      giftItemsEl.insertAdjacentHTML("beforeend", giftCardMarkup(items[i], i));
+    const opened = !!state.finale.giftOpened && Number(state.finale.itemsRevealed) >= 1;
+    if (opened) {
+      showGiftCard(item, false);
+    } else {
+      if (btnOpen) {
+        btnOpen.hidden = false;
+        btnOpen.disabled = false;
+        btnOpen.querySelector(".btn-main-label").textContent = "Открыть подарок";
+      }
+      const intro = $("#gift-intro");
+      if (intro) intro.textContent = DATA.gift.intro;
     }
-    if (revealed >= 3) {
-      giftOutro.hidden = false;
-      giftIntro.textContent = "Все три вещи на столе. Мандарины, печенье и Новый год.";
-    }
-    giftLayer.querySelector(".gift-stage").scrollTop = 0;
+    const stage = $("#gift-stage");
+    if (stage) stage.scrollTop = 0;
     saveState();
   }
 
   function revealGiftItems() {
-    const items = chooseGifts();
-    const start = clamp(Number(state.finale.itemsRevealed) || 0, 0, 3);
-    if (start >= items.length) {
-      giftOutro.hidden = false;
-      return;
-    }
-    btnOpenGift.hidden = true;
-    giftBoxVisual.classList.add("is-open");
-    giftIntro.textContent = "Коробка открывается на удивление без сопротивления. Оп-оп — и готово.";
-    state.finale.giftOpened = true;
-    saveState();
+    if (!state.finale.letterOpened) return;
+    const boxWrap = $("#gift-box-wrap");
+    if (!boxWrap || boxWrap.classList.contains("is-opening")) return;
+    clearLayerTimers();
+    const btnOpen = $("#btn-open-gift");
+    if (btnOpen) btnOpen.hidden = true;
+    boxWrap.classList.add("is-opening");
     AUDIO.sfx("wrap");
-    const revealOne = (index) => {
-      if (index >= items.length) {
-        state.finale.itemsRevealed = 3;
-        saveState();
-        giftOutro.hidden = false;
-        giftIntro.textContent = "Все три вещи на столе. Мандарины, печенье и Новый год.";
-        updateFinaleCopy();
-        $("#gift-room-tag").textContent = "ПОСМОТРЕТЬ ПОДАРОК";
-        return;
-      }
-      giftItemsEl.insertAdjacentHTML("beforeend", giftCardMarkup(items[index], index));
-      state.finale.itemsRevealed = index + 1;
+    const item = chooseGift();
+    const scene = $("#gift-scene");
+    const revealDelay = prefersReduced() ? 120 : 2350;
+    if (scene && !prefersReduced()) {
+      ephemeral.giftTimers.push(setTimeout(() => scene.classList.add("is-blurred"), revealDelay - 420));
+    }
+    ephemeral.giftTimers.push(setTimeout(() => {
+      state.finale.giftOpened = true;
+      state.finale.itemsRevealed = 1;
       saveState();
-      const card = giftItemsEl.lastElementChild;
-      if (card) card.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth", block: "center" });
-      const timer = setTimeout(() => revealOne(index + 1), prefersReduced() ? 80 : 900);
-      ephemeral.giftTimers.push(timer);
-    };
-    revealOne(start);
+      showGiftCard(item, true);
+      updateFinaleCopy();
+      renderFinaleObjectsOnly();
+      const tag = $("#gift-room-tag");
+      if (tag) tag.textContent = "ПОСМОТРЕТЬ ПОДАРОК";
+    }, revealDelay));
   }
 
   function closeGift() {
     clearLayerTimers();
     hideLayer(giftLayer);
+    if (state.finale.letterOpened && state.finale.giftOpened && Number(state.finale.itemsRevealed) >= 1) {
+      state.finale.finished = true;
+      saveState();
+      screenFinale.classList.add("stay-minute");
+      AUDIO.setFireBoost(1.12);
+    }
     updateFinaleCopy();
     renderFinaleObjectsOnly();
   }
 
   function renderFinaleObjectsOnly() {
+    const done = !!state.finale.finished;
     const giftButton = $("#btn-gift");
-    giftButton.disabled = !state.finale.letterOpened;
-    $("#gift-room-tag").textContent = !state.finale.letterOpened
-      ? "СНАЧАЛА ПИСЬМО"
-      : state.finale.itemsRevealed >= 3
-        ? "ПОСМОТРЕТЬ ПОДАРОК"
-        : "ОТКРЫТЬ ПОДАРОК";
-    $("#btn-letter").querySelector(".room-object-tag").textContent = state.finale.letterOpened ? "ПЕРЕЧИТАТЬ ПИСЬМО" : "ПИСЬМО";
+    if (giftButton) {
+      giftButton.disabled = done || !state.finale.letterOpened;
+      giftButton.classList.toggle("is-done", done);
+    }
+    const tag = $("#gift-room-tag");
+    if (tag) {
+      tag.textContent = !state.finale.letterOpened
+        ? "СНАЧАЛА ПИСЬМО"
+        : state.finale.giftOpened && Number(state.finale.itemsRevealed) >= 1
+          ? "ПОСМОТРЕТЬ ПОДАРОК"
+          : "ОТКРЫТЬ ПОДАРОК";
+    }
+    const letterBtn = $("#btn-letter");
+    if (letterBtn) {
+      letterBtn.disabled = done;
+      letterBtn.classList.toggle("is-done", done);
+      letterBtn.querySelector(".room-object-tag").textContent = state.finale.letterOpened ? "ПЕРЕЧИТАТЬ ПИСЬМО" : "ПИСЬМО";
+    }
+    const topLetter = $("#btn-room-letter");
+    const topGift = $("#btn-room-gift");
+    if (topLetter) topLetter.hidden = !done;
+    if (topGift) topGift.hidden = !done;
   }
 
   function finishGift() {
     state.finale.finished = true;
     state.finale.giftOpened = true;
-    if (state.finale.itemsRevealed < 3) state.finale.itemsRevealed = 3;
+    state.finale.itemsRevealed = 1;
     saveState();
     hideLayer(giftLayer);
     updateFinaleCopy();
     renderFinaleObjectsOnly();
     screenFinale.classList.toggle("letter-taken", !!state.finale.letterOpened);
-    // «Остаться на минуту»: печь плавно разгорается, звук огня чуть громче.
     screenFinale.classList.add("stay-minute");
     AUDIO.setFireBoost(1.12);
   }
@@ -3044,7 +3023,7 @@
     applySettings();
   }
 
-  function adminJump(action, dayNumber) {
+  function adminJump(action, dayNumber, choice) {
     closeAdmin();
     adminPrepare();
     const day = clamp(Number(dayNumber) || 1, 1, 3);
@@ -3107,6 +3086,40 @@
       saveState();
       enterFinale();
       openGift();
+    } else if (action === "finalgift") {
+      adminFreshState();
+      state.day = 3;
+      state.caseIndex = 8;
+      state.phase = "finale";
+      const giftChoice = ["key", "seeds", "ticket"].includes(choice) ? choice : "ticket";
+      state.flags.finalChoice = giftChoice;
+      state.flags[giftChoice === "key" ? "finalKey" : giftChoice === "seeds" ? "finalSeeds" : "finalTicket"] = true;
+      state.finale = { started: true, letterOpened: true, giftOpened: false, itemsRevealed: 0, finished: false };
+      saveState();
+      enterFinale();
+    } else if (action === "finalprofile") {
+      adminFreshState();
+      state.day = 3;
+      state.caseIndex = 8;
+      state.phase = "finale";
+      const trait = ["care", "principle", "curiosity", "ingenuity"].includes(choice) ? choice : "care";
+      state.scores = { care: 0, principle: 0, curiosity: 0, ingenuity: 0 };
+      state.scores[trait] = 12;
+      const traitGift = { care: "key", principle: "seeds", curiosity: "ticket", ingenuity: "seeds" };
+      const profileGift = traitGift[trait] || "key";
+      state.flags.finalChoice = profileGift;
+      state.flags[profileGift === "key" ? "finalKey" : profileGift === "seeds" ? "finalSeeds" : "finalTicket"] = true;
+      state.finale = { started: true, letterOpened: false, giftOpened: false, itemsRevealed: 0, finished: false };
+      saveState();
+      enterFinale();
+    } else if (action === "finished") {
+      adminFreshState();
+      state.day = 3;
+      state.caseIndex = 8;
+      state.phase = "finale";
+      state.finale = { started: true, letterOpened: true, giftOpened: true, itemsRevealed: 1, finished: true };
+      saveState();
+      enterFinale();
     } else if (action === "intro") {
       hideLayer(offerLayer);
       renderIntro();
@@ -3141,6 +3154,24 @@
           <button class="admin-btn" type="button" data-admin="room">Комната с печью</button>
           <button class="admin-btn" type="button" data-admin="letter">Письмо</button>
           <button class="admin-btn" type="button" data-admin="gift">Подарок</button>
+        </div>
+      </div>
+      <div class="admin-section">
+        <span class="admin-section-title">Финал: профиль</span>
+        <div class="admin-grid">
+          <button class="admin-btn" type="button" data-admin-profile="care">1 · Забота</button>
+          <button class="admin-btn" type="button" data-admin-profile="principle">2 · Принцип</button>
+          <button class="admin-btn" type="button" data-admin-profile="curiosity">3 · Любознательность</button>
+          <button class="admin-btn" type="button" data-admin-profile="ingenuity">4 · Смекалка</button>
+        </div>
+      </div>
+      <div class="admin-section">
+        <span class="admin-section-title">Финал: подарок</span>
+        <div class="admin-grid">
+          <button class="admin-btn" type="button" data-admin-gift-choice="key">1 · Вечер под пледом</button>
+          <button class="admin-btn" type="button" data-admin-gift-choice="seeds">2 · Домашняя пекарня</button>
+          <button class="admin-btn" type="button" data-admin-gift-choice="ticket">3 · Дорога без плана</button>
+          <button class="admin-btn admin-btn-main" type="button" data-admin="finished">Финал после подарка</button>
         </div>
       </div>
       <div class="admin-section">
@@ -3336,6 +3367,10 @@
         if (dayBtn) { AUDIO.sfx("click"); adminJump("day", dayBtn.dataset.adminDay); return; }
         const dayEndBtn = event.target.closest("[data-admin-dayend]");
         if (dayEndBtn) { AUDIO.sfx("click"); adminJump("dayend", dayEndBtn.dataset.adminDayend); return; }
+        const profileBtn = event.target.closest("[data-admin-profile]");
+        if (profileBtn) { AUDIO.sfx("click"); adminJump("finalprofile", 1, profileBtn.dataset.adminProfile); return; }
+        const giftChoiceBtn = event.target.closest("[data-admin-gift-choice]");
+        if (giftChoiceBtn) { AUDIO.sfx("click"); adminJump("finalgift", 1, giftChoiceBtn.dataset.adminGiftChoice); return; }
         const actBtn = event.target.closest("[data-admin]");
         if (actBtn) { AUDIO.sfx("click"); adminJump(actBtn.dataset.admin); }
       });
@@ -3343,6 +3378,10 @@
 
     $("#btn-menu").addEventListener("click", openMenu);
     $("#btn-room-menu").addEventListener("click", openMenu);
+    const roomLetterBtn = $("#btn-room-letter");
+    if (roomLetterBtn) roomLetterBtn.addEventListener("click", () => openLetter());
+    const roomGiftBtn = $("#btn-room-gift");
+    if (roomGiftBtn) roomGiftBtn.addEventListener("click", () => { AUDIO.sfx("click"); openGift(); });
     screenFinale.addEventListener("click", (event) => {
       const paintingBtn = event.target.closest(".painting-object");
       if (paintingBtn) openRoomPainting(paintingBtn.dataset.painting);
@@ -3370,8 +3409,15 @@
       AUDIO.sfx("click");
       restEyes();
     });
+    $("#btn-doc-rest").addEventListener("click", () => {
+      AUDIO.sfx("click");
+      restEyes();
+    });
+    $("#btn-compare-rest").addEventListener("click", () => {
+      AUDIO.sfx("click");
+      restEyes();
+    });
     $("#btn-break-window-done").addEventListener("click", finishBreak);
-    $("#btn-break-eyes-done").addEventListener("click", finishBreak);
     $("#btn-close-document").addEventListener("click", closeDocument);
     $("#btn-close-compare").addEventListener("click", closeCompare);
     $("#btn-zoom-document").addEventListener("click", () => {

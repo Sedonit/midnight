@@ -155,8 +155,8 @@
               <span class="case-stamp-corner" aria-hidden="true">в работе</span>
             </div>
             <span class="case-rule" aria-hidden="true"></span>
-            <h3 id="office-case-title">Часы не сошлись</h3>
-            <p class="current-case-summary" id="office-case-summary">Шесть минут, потерянных между концом смены и последним трамваем.</p>
+            <h3 id="office-case-title">Подарок под прилавком</h3>
+            <p class="current-case-summary" id="office-case-summary">Синий платок для бабушки, который так и не решились подарить.</p>
             <div class="current-case-quote">
               <span class="quote-mark" aria-hidden="true">«</span>
               <p id="office-case-quote">Я не прошу вернуть время. Я прошу его не выбрасывать.</p>
@@ -205,7 +205,7 @@
         </button>
         <div class="case-topbar-centre">
           <span class="mono" id="case-topbar-id">ДЕЛО № 001</span>
-          <span id="case-topbar-title">Часы не сошлись</span>
+          <span id="case-topbar-title">Подарок под прилавком</span>
         </div>
         <span class="case-topbar-day" id="case-topbar-day">ДЕНЬ 1</span>
       </header>
@@ -260,7 +260,7 @@
           <div class="result-stamp" id="result-stamp">ЗАЧТЕНО</div>
           <span class="stamp-ink-ring"></span>
         </div>
-        <h2 id="result-title">Оставить минуты у Аси</h2>
+        <h2 id="result-title">Оставить подарок до следующего года</h2>
         <p class="result-journal" id="result-journal"></p>
         <div class="result-footer">
           <span class="mono small" id="result-time">РЕГИСТРАТОР · 31/12</span>
@@ -278,9 +278,17 @@
       <div class="room-vignette" aria-hidden="true"></div>
       <header class="room-topbar">
         <span class="mono">КОМНАТКА ОТДЫХА</span>
-        <button class="icon-button room-menu-button" id="btn-room-menu" type="button" aria-label="Меню">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </button>
+        <div class="room-top-actions">
+          <button class="icon-button room-reopen-btn" id="btn-room-letter" type="button" aria-label="Перечитать письмо" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4.5 7.5l7.5 5.5 7.5-5.5"/></svg>
+          </button>
+          <button class="icon-button room-reopen-btn" id="btn-room-gift" type="button" aria-label="Посмотреть подарок" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v9H4zM3 7h18v3H3zM12 7v12M12 7c-2-3-5-3-5-1s3 1 5 1Zm0 0c2-3 5-3 5-1s-3 1-5 1Z"/></svg>
+          </button>
+          <button class="icon-button room-menu-button" id="btn-room-menu" type="button" aria-label="Меню">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+        </div>
       </header>
       <div class="room-objects">
         <div class="window-snow window-snow-room" data-snow="room" aria-hidden="true"></div>
@@ -292,10 +300,14 @@
           <span class="flame flame-c"></span>
           <span class="flame flame-d"></span>
           <span class="flame flame-e"></span>
+          <span class="flame flame-f"></span>
+          <span class="flame flame-g"></span>
+          <span class="flame flame-h"></span>
+          <span class="room-fire-embers"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
           <span class="room-fire-sparks"><i></i><i></i><i></i><i></i><i></i><i></i></span>
         </div>
-        <button class="room-object painting-object painting-one" id="btn-painting-1" type="button" data-painting="1" aria-label="Осмотреть картину «Новым годом, пупсик»"></button>
-        <button class="room-object painting-object painting-two" id="btn-painting-2" type="button" data-painting="2" aria-label="Осмотреть картину «Санта на перерыве»"></button>
+        <button class="room-object painting-object painting-one" id="btn-painting-1" type="button" data-painting="1" aria-label="Осмотреть картину «С новым годом, пупсик»"></button>
+        <button class="room-object painting-object painting-two" id="btn-painting-2" type="button" data-painting="2" aria-label="Осмотреть картину «Дед Мороз и зеленка»"></button>
         <button class="room-object envelope-object" id="btn-letter" type="button" aria-label="Открыть письмо">
           <span class="room-object-tag">ПИСЬМО</span>
           <span class="room-object-pulse" aria-hidden="true"></span>
@@ -305,6 +317,7 @@
           <span class="room-object-pulse" aria-hidden="true"></span>
         </button>
       </div>
+      <div class="finale-scene-spacer" aria-hidden="true"></div>
       <div class="finale-copy" id="finale-copy">
         <span class="finale-copy-rule" aria-hidden="true"></span>
         <p class="kicker">1 января · 00:45</p>
@@ -402,6 +415,9 @@
         <svg class="fatigue-eye" viewBox="0 0 32 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5c3.8 4.6 7.9 6.9 12.5 6.9s8.7-2.3 12.5-6.9"/><path d="M8.2 14.6l-1.7 3.1M13.4 16.8l-.7 3.4M18.6 16.8l.7 3.4M23.8 14.6l1.7 3.1"/></svg>
         <span data-fatigue-label>Глаза устали</span>
       </div>
+      <button class="btn btn-primary viewer-rest" id="btn-doc-rest" type="button" hidden>
+        <span class="btn-main-label">Отдохнуть</span>
+      </button>
       <div class="viewer-stage" id="document-stage"></div>
     </div>
 
@@ -418,6 +434,9 @@
         <svg class="fatigue-eye" viewBox="0 0 32 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5c3.8 4.6 7.9 6.9 12.5 6.9s8.7-2.3 12.5-6.9"/><path d="M8.2 14.6l-1.7 3.1M13.4 16.8l-.7 3.4M18.6 16.8l.7 3.4M23.8 14.6l1.7 3.1"/></svg>
         <span data-fatigue-label>Глаза устали</span>
       </div>
+      <button class="btn btn-primary viewer-rest" id="btn-compare-rest" type="button" hidden>
+        <span class="btn-main-label">Отдохнуть</span>
+      </button>
       <div class="viewer-stage compare-stage" id="compare-stage"></div>
     </div>
 
@@ -425,74 +444,26 @@
     <div class="transition-layer" id="transition-layer" hidden>
       <div class="transition-snow" id="transition-snow" aria-hidden="true"></div>
 
-      <!-- Сцена перехода дня: стена с календарём у окна -->
+      <!-- Сцена перехода дня: фото-стена и календарь -->
       <div class="day-scene" id="day-scene" aria-hidden="true">
-        <div class="day-room-light"></div>
-        <div class="day-window">
-          <span class="day-window-sky"></span>
-          <span class="day-window-moon"></span>
-          <span class="day-window-roofs"></span>
-          <span class="day-window-snow" id="day-window-snow"></span>
-          <span class="day-window-frame"></span>
-          <span class="day-window-frost"></span>
-        </div>
-        <span class="day-lamp"></span>
-        <span class="day-shelf"></span>
-        <span class="day-desk-edge"></span>
-        <div class="day-dust">
-          <i style="--x:22%;--y:46%;--dur:8s;--dx:18px;--dy:-24px"></i>
-          <i style="--x:42%;--y:36%;--dur:10s;--dx:-14px;--dy:-18px;--delay:-3s"></i>
-          <i style="--x:63%;--y:52%;--dur:9s;--dx:12px;--dy:-20px;--delay:-5s"></i>
-          <i style="--x:78%;--y:30%;--dur:11s;--dx:-16px;--dy:-14px;--delay:-2s"></i>
-          <i style="--x:52%;--y:20%;--dur:7.5s;--dx:10px;--dy:-16px;--delay:-4s"></i>
+        <img class="calendar-bg-img" src="assets/illustrations/calendar-bg.webp" alt="" draggable="false" decoding="async">
+        <div class="calendar-pad-wrap" id="calendar-pad-wrap">
+          <img class="calendar-pad" id="calendar-pad" src="assets/calendar/29.webp" alt="" draggable="false" decoding="async">
+          <img class="calendar-sheet" id="calendar-sheet" src="assets/calendar/sheet-29.webp" alt="" draggable="false" decoding="async">
         </div>
       </div>
 
-      <!-- Сцена финальной заставки: коридор, дверь и свет -->
+      <!-- Сцена финального коридора: фото-фон, дверь и затемнение -->
       <div class="gate-scene" id="gate-scene" aria-hidden="true">
         <div class="gate-corridor">
-          <span class="gate-ceiling"></span>
-          <span class="gate-back"></span>
-          <span class="gate-wall gate-wall-left"></span>
-          <span class="gate-wall gate-wall-right"></span>
-          <span class="gate-floor"></span>
-          <span class="gate-lamp gate-lamp-1"></span>
-          <span class="gate-lamp gate-lamp-2"></span>
-          <span class="gate-lamp gate-lamp-3"></span>
-          <span class="gate-lamp gate-lamp-4"></span>
-          <span class="gate-door">
-            <span class="gate-door-frame"></span>
-            <span class="gate-door-light"></span>
-            <span class="gate-door-leaf gate-door-leaf-l"></span>
-            <span class="gate-door-leaf gate-door-leaf-r"></span>
-            <span class="gate-door-glow"></span>
-          </span>
+          <img class="gate-bg" src="assets/illustrations/corridor-final-bg.webp" alt="" draggable="false" decoding="async">
+          <span class="gate-door-glow"></span>
         </div>
-        <div class="gate-bloom"></div>
-        <div class="gate-bokeh">
-          <i style="--x:14%;--y:62%;--s:12px;--dur:7s;--dx:14px;--dy:-22px"></i>
-          <i style="--x:26%;--y:48%;--s:7px;--dur:6s;--dx:-10px;--dy:-16px;--delay:-2s"></i>
-          <i style="--x:72%;--y:56%;--s:10px;--dur:8s;--dx:12px;--dy:-18px;--delay:-4s"></i>
-          <i style="--x:86%;--y:40%;--s:6px;--dur:5.5s;--dx:-8px;--dy:-12px;--delay:-1s"></i>
-          <i style="--x:50%;--y:24%;--s:8px;--dur:6.5s;--dx:8px;--dy:-14px;--delay:-3s"></i>
-          <i style="--x:38%;--y:72%;--s:5px;--dur:7.5s;--dx:-10px;--dy:-10px;--delay:-5s"></i>
-        </div>
-        <div class="gate-dust">
-          <i style="--x:18%;--y:30%;--dur:9s;--dx:16px;--dy:-26px"></i>
-          <i style="--x:36%;--y:22%;--dur:11s;--dx:-12px;--dy:-20px;--delay:-3s"></i>
-          <i style="--x:66%;--y:28%;--dur:10s;--dx:14px;--dy:-22px;--delay:-5s"></i>
-          <i style="--x:82%;--y:36%;--dur:8.5s;--dx:-10px;--dy:-16px;--delay:-2s"></i>
-          <i style="--x:48%;--y:14%;--dur:12s;--dx:8px;--dy:-18px;--delay:-6s"></i>
-          <i style="--x:58%;--y:54%;--dur:9.5s;--dx:-14px;--dy:-24px;--delay:-1s"></i>
-        </div>
+        <div class="gate-blackout"></div>
       </div>
 
       <div class="transition-inner">
         <span class="mono" id="transition-kicker">СМЕНА ЗАКОНЧЕНА</span>
-        <div class="calendar-flip" id="calendar-flip" aria-hidden="true">
-          <span class="cal-hanger" aria-hidden="true"><i></i><i></i></span>
-          <span class="cal-nail" aria-hidden="true"></span>
-        </div>
         <h2 id="transition-title">День второй</h2>
         <p id="transition-subtitle">Несоответствия</p>
         <button class="btn btn-primary" id="btn-transition-continue" type="button">
@@ -542,59 +513,22 @@
       </footer>
     </div>
 
-    <!-- Перерыв: сцена выбирается случайно -->
+    <!-- Перерыв: окно -->
     <div class="break-layer" id="break-layer" hidden>
-      <!-- Вариант 1: вид из окна -->
+      <p class="break-transition-note" id="break-transition-note" hidden>Глаза устали. Вы отводите взгляд от бумаг и подходите к окну…</p>
       <div class="break-stage break-stage-window" id="break-window" hidden>
         <div class="break-window-scene" aria-hidden="true">
-          <div class="bw-room">
-            <span class="bw-wall"></span>
-            <span class="bw-curtain bw-curtain-l"></span>
-            <span class="bw-curtain bw-curtain-r"></span>
-            <div class="bw-window">
-              <span class="bw-sky"></span>
-              <span class="bw-moon"></span>
-              <span class="bw-stars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-              <span class="bw-city"></span>
-              <span class="bw-snowman"><i></i><i></i><i></i><b></b></span>
-              <span class="bw-yard"></span>
-              <div class="bw-snow" id="bw-snow"></div>
-              <div class="bw-sleigh">
-                <svg viewBox="0 0 280 120" aria-hidden="true">
-                  <g fill="#0a1322">
-                    <path d="M8 76c12 20 55 27 88 14l5 9H38C19 99 7 90 3 80z"/>
-                    <path d="M19 52h58l7 25H23z"/>
-                    <path d="M67 52c8-17 29-16 33 0z"/>
-                    <path d="M38 33c2-11 10-18 21-17 7 1 11 6 12 13l4 4-6 25H34z"/>
-                    <path d="M39 24c1-10 8-16 19-15l4-8 8 4-6 9c4 5 3 11-1 15z"/>
-                    <path d="M65 40c8 2 18 8 27 16l-5 7c-9-7-17-12-24-13z"/>
-                    <path d="M106 50c15-11 40-10 49 2 5 9 3 17-4 25l25 26-6 6-29-25c-15-2-27-9-31-20l-24-8 3-7 19 6z"/>
-                    <path d="M150 44c-2-15 4-26 15-33l8 6c-8 7-11 14-9 24z"/>
-                    <path d="M165 13l6-11 4 4-4 9 10-5 3 4-11 8-3 10-7-2 3-10-8 3-2-5z"/>
-                    <path d="M96 79l15 26 8-1-11-25z"/>
-                    <path d="M120 80l8 27 8-1-8-27z"/>
-                    <path d="M140 78l2 25 8-1-2-24z"/>
-                    <path d="M162 76l15 22 7-3-14-21z"/>
-                    <path d="M178 47l7 4-3 7-6-4z"/>
-                  </g>
-                  <g fill="#f3d8a2" opacity=".85">
-                    <circle cx="48" cy="10" r="2.4"/>
-                    <circle cx="26" cy="20" r="1.7"/>
-                    <circle cx="70" cy="4" r="1.5"/>
-                  </g>
-                </svg>
-              </div>
-              <span class="bw-cross-v"></span>
-              <span class="bw-cross-h"></span>
-            </div>
-            <span class="bw-sill"></span>
+          <img class="bw-bg" src="assets/break/window-bg.webp" alt="" draggable="false" decoding="async">
+          <div class="bw-viewport" aria-hidden="true">
+            <div class="bw-snow" id="bw-snow"></div>
+            <img class="bw-santa" id="bw-santa" src="assets/break/santa-sleigh.webp" alt="" draggable="false" decoding="async">
           </div>
         </div>
         <div class="break-bottom">
           <div class="break-caption break-caption-window">
             <span class="mono">ПЕРЕРЫВ · ОКНО</span>
-            <p>За окном идёт снег. Кто-то во дворе лепит снеговика и, кажется, спорит с ним о чём-то важном. Интересный тип.</p>
-            <p>Вы отводите взгляд от бумаг — и строки перестают плыть.</p>
+            <p id="break-window-lead">За окном идёт снег. Вы смотрите на двор, на заснеженные крыши, на луну — и строки перестают плыть.</p>
+            <p class="break-dialogue" id="break-window-dialogue" hidden></p>
           </div>
           <div class="break-done">
             <button class="btn btn-primary" id="btn-break-window-done" type="button">
@@ -604,49 +538,9 @@
           </div>
         </div>
       </div>
-
-      <!-- Вариант 2: закрытые глаза и счёт собачек -->
-      <div class="break-stage break-stage-eyes" id="break-eyes" hidden>
-        <div class="be-room" aria-hidden="true">
-          <span class="be-paper be-paper-a"></span>
-          <span class="be-paper be-paper-b"></span>
-          <span class="be-lamp-glow"></span>
-          <span class="be-tilt-copy">Бумаги расплываются. Вы прикрываете глаза…</span>
-        </div>
-        <div class="be-dream" id="be-dream" aria-hidden="true">
-          <span class="be-stars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-          <div class="be-count">
-            <span class="be-count-label">СЧЁТ</span>
-            <span class="be-count-row"><span class="be-count-value" id="be-count-value">0</span><span class="be-count-word" id="be-count-word">собачек</span></span>
-            <span class="be-paws" id="be-paws" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-          </div>
-          <div class="be-runway">
-            <span class="be-glow"></span>
-            <span class="be-fence"><i></i><i></i><i></i><i></i><i></i><b></b><b></b></span>
-            <img class="be-dog be-dog-jump" id="be-dog-jump" src="assets/break/dog-jump.webp" alt="" draggable="false" decoding="async">
-            <img class="be-dog be-dog-sleep" id="be-dog-sleep" src="assets/break/dog-sleep.webp" alt="" draggable="false" decoding="async" hidden>
-            <span class="be-zzz"><i>z</i><i>z</i><i>z</i></span>
-          </div>
-          <p class="be-dream-line" id="be-dream-line">Вместо овец сегодня считаем собачек…</p>
-        </div>
-        <div class="be-lid be-lid-top" aria-hidden="true"></div>
-        <div class="be-lid be-lid-bottom" aria-hidden="true"></div>
-        <div class="break-bottom break-bottom-eyes">
-          <div class="break-caption break-caption-eyes">
-            <span class="mono">ПЕРЕРЫВ · ГЛАЗА</span>
-            <p>Вы отводите взгляд от бумаг и прикрываете глаза на несколько минут. Чуть не уснув, вы открываете глаза и снова принимаетесь за работу.</p>
-          </div>
-          <div class="break-done">
-            <button class="btn btn-primary" id="btn-break-eyes-done" type="button">
-              <span class="btn-main-label">Вернуться к делам</span>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"/></svg>
-            </button>
-          </div>
-        </div>
-      </div>
     </div>
 
-    <!-- Подарок -->
+    <!-- Подарок: коробка вид сверху, один подарок-впечатление -->
     <div class="modal-layer gift-layer" id="gift-layer" hidden>
       <header class="gift-toolbar">
         <span class="mono">ОТДЕЛ ПОДАРКОВ · БЕЗ ВОЗВРАТА</span>
@@ -655,40 +549,37 @@
         </button>
       </header>
       <div class="gift-stage" id="gift-stage">
-        <div class="gift-table-scene" aria-hidden="true">
-          <span class="gift-lamp-glow"></span>
-          <span class="gift-table-edge"></span>
-          <div class="gift-box-visual" id="gift-box-visual">
-            <span class="gift-box-shadow"></span>
-            <div class="gift-box-inner"><span class="gift-glow-inner"></span></div>
-            <div class="gift-body">
-              <span class="gift-paper-texture"></span>
-              <span class="gift-ribbon-v"></span>
-              <span class="gift-ribbon-h"></span>
-            </div>
-            <div class="gift-lid">
-              <span class="gift-lid-side"></span>
-              <span class="gift-ribbon-v"></span>
-              <span class="gift-ribbon-h"></span>
-            </div>
-            <span class="gift-bow"><i class="bow-loop-a"></i><i class="bow-loop-b"></i><i class="bow-knot"></i><i class="bow-berry berry-a"></i><i class="bow-berry berry-b"></i><i class="bow-berry berry-c"></i></span>
-            <span class="gift-tag">31/12</span>
-            <span class="gift-spark spark-a"></span>
-            <span class="gift-spark spark-b"></span>
-            <span class="gift-spark spark-c"></span>
-            <span class="gift-spark spark-d"></span>
+        <div class="gift-scene" id="gift-scene">
+          <div class="gift-box-wrap" id="gift-box-wrap">
+            <img class="gift-box-img gift-box-closed" id="gift-box-closed" src="assets/gift/box-closed.webp" alt="Подарок с видом сверху" draggable="false" decoding="async">
+            <img class="gift-box-img gift-box-open" id="gift-box-open" src="assets/gift/box-open.webp" alt="Открытая коробка" draggable="false" decoding="async">
+          </div>
+          <div class="gift-before" id="gift-before">
+            <p class="gift-title" aria-hidden="true">С теплом<br><em>и мандаринами</em></p>
+            <p class="gift-intro" id="gift-intro">Коробка ждёт на столе. На крышке от руки: «С теплом и мандаринами». Внутри — один подарок, завёрнутый в тишину.</p>
+            <button class="btn btn-primary" id="btn-open-gift" type="button">
+              <span class="btn-main-label">Открыть подарок</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"/></svg>
+            </button>
           </div>
         </div>
-        <p class="gift-title" aria-hidden="true">С теплом<br><em>и мандаринами</em></p>
-        <p class="gift-intro" id="gift-intro">Коробка открывается на удивление без сопротивления. Оп-оп — и готово.</p>
-        <button class="btn btn-primary" id="btn-open-gift" type="button">
-          <span class="btn-main-label">Развернуть подарок</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
-        </button>
-        <div class="gift-items" id="gift-items"></div>
-        <div class="gift-outro" id="gift-outro" hidden>
-          <p>Вы стоите ещё немного. За окном идёт снег, печь дышит, где-то в коридоре часы наконец показывают верное время.</p>
-          <button class="btn btn-secondary" id="btn-gift-finish" type="button">Посидеть здесь минутку</button>
+        <div class="gift-reveal" id="gift-reveal" hidden>
+          <div class="gift-reveal-card" id="gift-reveal-card">
+            <div class="gift-reveal-art">
+              <img id="gift-reveal-img" src="" alt="" draggable="false" decoding="async">
+            </div>
+            <span class="gift-item-kicker" id="gift-reveal-kicker"></span>
+            <h2 class="gift-reveal-title" id="gift-reveal-title"></h2>
+            <div class="gift-reveal-meta" id="gift-reveal-meta"></div>
+            <p class="gift-reveal-story" id="gift-reveal-story"></p>
+            <ul class="gift-reveal-inside" id="gift-reveal-inside"></ul>
+            <div class="gift-reveal-plan" id="gift-reveal-plan"></div>
+            <p class="gift-reveal-why" id="gift-reveal-why"></p>
+            <button class="btn btn-primary" id="btn-gift-finish" type="button">
+              <span class="btn-main-label">Вернуться в комнату</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"/></svg>
+            </button>
+          </div>
         </div>
       </div>
     </div>

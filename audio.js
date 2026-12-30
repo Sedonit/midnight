@@ -12,6 +12,7 @@
     stamp: "sfx-stamp.ogg",
     drawer: "sfx-drawer.ogg",
     envelope: "sfx-envelope.ogg",
+    envelopeOpen: "sfx-envelope-open.ogg",
     letter: "sfx-letter.ogg",
     wrap: "sfx-wrap.ogg",
     gift: "sfx-gift.ogg",
@@ -19,6 +20,10 @@
     doorbell: "sfx-doorbell.ogg",
     knock: "sfx-knock.ogg",
     steps: "sfx-steps.ogg",
+    stepsCorridor: "steps-corridor.mp3",
+    doorOpen: "sfx-door-open.ogg",
+    hoHoHo: "sfx-ho-ho-ho.ogg",
+    calendar: "calendar-transition.ogg",
     success: "sfx-success.ogg",
     error: "sfx-error.ogg",
     crackle: "sfx-crackle.ogg"
@@ -65,11 +70,12 @@
   // Что нужно для заставки: остальные файлы догружаются после первого жеста.
   const INTRO_AUDIO_FILES = [
     "loop-wind.ogg", "music-winter.ogg", "sfx-paper.ogg", "sfx-envelope.ogg",
-    "sfx-page.ogg", "sfx-pencil.ogg", "sfx-steps.ogg", "sfx-knock.ogg"
+    "sfx-envelope-open.ogg", "sfx-page.ogg", "sfx-pencil.ogg", "sfx-steps.ogg", "sfx-knock.ogg",
+    "calendar-transition.ogg", "sfx-door-open.ogg", "steps-corridor.mp3", "sfx-ho-ho-ho.ogg", "sfx-gift.ogg"
   ];
 
   // Индивидуальная громкость эффектов: штамп — громче, искра — тише.
-  const SFX_GAIN = { stamp: 1.5, crackle: 0.6 };
+  const SFX_GAIN = { stamp: 1.5, crackle: 0.6, stepsCorridor: 2.5 };
 
   // Уровни шин (мастер 0.8, эффекты 0.75, музыка 0.45, эмбиент 0.5).
   const MASTER = 0.8;
@@ -804,6 +810,16 @@
         case "envelope":
           this._sfxNoise(0.12, "bandpass", 1900, 0.005, 0.15, 1.1);
           this._sfxTone(160, 0.03, 0.005, 0.08, "sine", 90);
+          break;
+        case "envelopeOpen":
+          // Медленное, протяжное открытие: клапан тянут, потом шелест раскрытия.
+          [0, 170, 360, 560, 760, 940, 1120].forEach((delay, i) => {
+            setTimeout(() => {
+              this._sfxNoise(0.045 + i * 0.011, "bandpass", 1250 + i * 280 + Math.random() * 250, 0.11, 0.18, 0.85);
+            }, delay);
+          });
+          setTimeout(() => this._sfxNoise(0.11, "highpass", 3200, 0.05, 0.38, 0.6), 1180);
+          setTimeout(() => this._sfxTone(180, 0.018, 0.03, 0.22, "sine", 105), 960);
           break;
         case "stamp":
           this._sfxTone(115, 0.11, 0.003, 0.22, "sine", 48);
