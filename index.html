@@ -291,6 +291,10 @@
         </div>
       </header>
       <div class="room-objects">
+        <div class="room-lighting" aria-hidden="true">
+          <img class="room-lit-ambient" src="assets/illustrations/final-room.webp" alt="" draggable="false" decoding="async">
+          <img class="room-lit-table" src="assets/illustrations/final-room.webp" alt="" draggable="false" decoding="async">
+        </div>
         <div class="window-snow window-snow-room" data-snow="room" aria-hidden="true"></div>
         <div class="room-fire" aria-hidden="true">
           <span class="room-fire-glow"></span>
@@ -306,8 +310,8 @@
           <span class="room-fire-embers"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
           <span class="room-fire-sparks"><i></i><i></i><i></i><i></i><i></i><i></i></span>
         </div>
-        <button class="room-object painting-object painting-one" id="btn-painting-1" type="button" data-painting="1" aria-label="Осмотреть картину «С новым годом, пупсик»"></button>
-        <button class="room-object painting-object painting-two" id="btn-painting-2" type="button" data-painting="2" aria-label="Осмотреть картину «Дед Мороз и зеленка»"></button>
+        <button class="room-object painting-object painting-one" id="btn-painting-1" type="button" data-painting="1" aria-label="Осмотреть картину «С новым годом, пупсик)»"></button>
+        <button class="room-object painting-object painting-two" id="btn-painting-2" type="button" data-painting="2" aria-label="Осмотреть картину «Дед Мороз затусовался с Гринчем»"></button>
         <button class="room-object envelope-object" id="btn-letter" type="button" aria-label="Открыть письмо">
           <span class="room-object-tag">ПИСЬМО</span>
           <span class="room-object-pulse" aria-hidden="true"></span>
@@ -448,8 +452,9 @@
       <div class="day-scene" id="day-scene" aria-hidden="true">
         <img class="calendar-bg-img" src="assets/illustrations/calendar-bg.webp" alt="" draggable="false" decoding="async">
         <div class="calendar-pad-wrap" id="calendar-pad-wrap">
-          <img class="calendar-pad" id="calendar-pad" src="assets/calendar/29.webp" alt="" draggable="false" decoding="async">
-          <img class="calendar-sheet" id="calendar-sheet" src="assets/calendar/sheet-29.webp" alt="" draggable="false" decoding="async">
+          <img class="calendar-pad" id="calendar-pad" src="assets/calendar-svg/pad-29.svg" alt="" draggable="false" decoding="async">
+          <img class="calendar-pad calendar-pad-next" id="calendar-pad-next" src="assets/calendar-svg/pad-30.svg" alt="" draggable="false" decoding="async" aria-hidden="true">
+          <img class="calendar-sheet" id="calendar-sheet" src="assets/calendar-svg/sheet-29.svg" alt="" draggable="false" decoding="async">
         </div>
       </div>
 
@@ -573,7 +578,6 @@
             <div class="gift-reveal-meta" id="gift-reveal-meta"></div>
             <p class="gift-reveal-story" id="gift-reveal-story"></p>
             <ul class="gift-reveal-inside" id="gift-reveal-inside"></ul>
-            <div class="gift-reveal-plan" id="gift-reveal-plan"></div>
             <p class="gift-reveal-why" id="gift-reveal-why"></p>
             <button class="btn btn-primary" id="btn-gift-finish" type="button">
               <span class="btn-main-label">Вернуться в комнату</span>
@@ -603,20 +607,6 @@
     <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
     <div class="screen-flash" id="screen-flash" aria-hidden="true"></div>
 
-    <!-- Тестовая админ-панель (убрать перед релизом) -->
-    <button class="admin-chip" id="admin-chip" type="button" aria-label="Открыть тестовую админ-панель" hidden>тест</button>
-    <div class="admin-layer" id="admin-layer" hidden>
-      <div class="admin-scrim" data-admin-close></div>
-      <section class="admin-panel" role="dialog" aria-modal="true" aria-label="Тестовая админ-панель">
-        <header class="admin-head">
-          <span class="admin-kicker">ТЕСТ · АДМИН-ПАНЕЛЬ</span>
-          <button class="icon-button small-icon" id="btn-admin-close" type="button" aria-label="Закрыть админ-панель">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-          </button>
-        </header>
-        <div class="admin-body" id="admin-panel"></div>
-      </section>
-    </div>
   </main>
 
   <noscript><div class="noscript-note">Для работы учреждения нужен JavaScript. Бумажные документы всё равно останутся на месте.</div></noscript>

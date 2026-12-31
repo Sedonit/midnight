@@ -55,7 +55,8 @@
     },
     office: {
       loops: { roomTone: 1.0, wind: 0.55 },
-      synth: { roomTone: 0.012, wind: 0.012 }
+      synth: { roomTone: 0.012, wind: 0.012 },
+      clock: { every: 1000, level: 0.45 }
     },
     dialogue: {
       loops: { roomTone: 0.9, wind: 0.42 },
@@ -110,6 +111,10 @@
       this._preloadRestDone = false;
       this.loopNodes = {};
       this.themeNode = null;
+      this.clockTimer = null;
+      this.clockBus = null;
+      this.clockTock = false;
+      this.nextClockAt = 0;
       // При открытии по file:// fetch недоступен — тогда файлы играем через <audio>.
       this._mediaMode = typeof location !== "undefined" && location.protocol === "file:";
       this._media = { sfx: {}, loops: {}, theme: null, stopping: [], tick: null };
@@ -217,8 +222,16 @@
       this.ambientBus.gain.value = this.ambientOn ? AMBIENT : 0;
       this.ambientBus.connect(this.master);
 
+      // Отдельная шина часов: плавно открывается только в основном офисе.
+      this.clockBus = this.ctx.createGain();
+      this.clockBus.gain.value = 0;
+      this.clockBus.connect(this.ambientBus);
+
       this.noise = this._noiseBuffer(3);
+      this.white = this._whiteBuffer(1);
       this.started = true;
+      // Часы идут по своему расписанию и не перезапускаются при смене сцен.
+      if (!this.clockTimer) this.clockTimer = setInterval(() => this._clockSchedule(), 100);
       if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
       if (this._mediaMode) this._primeMedia();
       // Сразу запускаем сцену (синтез, если файлы ещё не готовы), а после декодирования переключаем на файлы.
@@ -268,6 +281,14 @@
         last = (last + 0.02 * white) / 1.02;
         data[i] = last * 3.5;
       }
+      return buffer;
+    }
+
+    _whiteBuffer(seconds) {
+      const length = Math.max(1, Math.floor(this.ctx.sampleRate * seconds));
+      const buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
       return buffer;
     }
 
@@ -370,6 +391,10 @@
       this.ambientBus.gain.setTargetAtTime(this.ambientOn ? AMBIENT : 0, now, 0.4);
 
       const cfg = SCENES[scene];
+      if (this.clockBus) {
+        this.clockBus.gain.cancelScheduledValues(now);
+        this.clockBus.gain.setTargetAtTime(cfg && cfg.clock ? 1 : 0, now, 0.02);
+      }
       if (!cfg) {
         this._applyLoops({}, 0.4);
         return;
@@ -389,10 +414,6 @@
       });
       this._applyLoops(plan, 1.0);
 
-      if (cfg.clock) {
-        const level = cfg.clock.level;
-        this._startInterval(() => this._clockTick(level), cfg.clock.every);
-      }
       if (cfg.crackle) {
         this._startInterval(() => {
           if (Math.random() > 0.45) this._crackle();
@@ -465,22 +486,58 @@
       this.ambient.push({ stop: () => { src.stop(); lfo.stop(); }, disconnect: () => gain.disconnect() });
     }
 
-    _clockTick(volume = 0.05) {
+    resetClockSchedule() {
+      this.nextClockAt = 0;
+    }
+
+    // Планировщик часов: тикает ровно раз в секунду по часам аудиоконтекста.
+    // Когда вкладка скрыта или контекст на паузе, тики не копятся.
+    _clockSchedule() {
       if (!this.started || !this.ambientOn) return;
+      if (!this.ctx || this.ctx.state !== "running") return;
+      if (typeof document !== "undefined" && document.hidden) return;
+      const cfg = SCENES[this.scene];
+      if (!cfg || !cfg.clock) {
+        this.nextClockAt = 0;
+        return;
+      }
       const now = this.ctx.currentTime;
-      const sampleRate = this.ctx.sampleRate;
-      const dur = 0.06;
+      if (!this.nextClockAt || this.nextClockAt < now - 0.05 || this.nextClockAt > now + 2) {
+        this.nextClockAt = now + 0.04;
+      }
+      while (this.nextClockAt < now + 0.18) {
+        const at = this.nextClockAt;
+        this.clockTock = !this.clockTock;
+        this._clockTick(cfg.clock.level, this.clockTock, at);
+        this.nextClockAt += 1;
+      }
+    }
+
+    // Механическое «тик-так»: короткий щелчок белого шума плюс тон корпуса.
+    _clockTick(volume = 0.2, tock = false, at = null) {
+      if (!this.started || !this.ambientOn) return;
+      const now = typeof at === "number" ? at : this.ctx.currentTime;
+      const freq = tock ? 1150 : 1750;
       const src = this.ctx.createBufferSource();
-      src.buffer = this.noise;
+      src.buffer = this.white || this.noise;
       const filter = this.ctx.createBiquadFilter();
-      filter.type = "highpass";
-      filter.frequency.value = 2000 + Math.random() * 600;
+      filter.type = "bandpass";
+      filter.frequency.value = freq;
+      filter.Q.value = 0.9;
       const gain = this.ctx.createGain();
-      this._env(gain, now, volume, 0.002, 0.035);
-      src.connect(filter); filter.connect(gain); gain.connect(this.ambientBus);
-      src.start(now, Math.random() * 2, dur);
-      src.stop(now + dur);
-      void sampleRate;
+      this._env(gain, now, volume, 0.0008, 0.03);
+      const clockOut = this.clockBus || this.ambientBus;
+      src.connect(filter); filter.connect(gain); gain.connect(clockOut);
+      src.start(now, Math.random() * 0.6, 0.055);
+      src.stop(now + 0.06);
+      const osc = this.ctx.createOscillator();
+      const tone = this.ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq * 0.92, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.78, now + 0.03);
+      this._env(tone, now, volume * 0.42, 0.0008, 0.028);
+      osc.connect(tone); tone.connect(clockOut);
+      osc.start(now); osc.stop(now + 0.05);
     }
 
     _crackle() {

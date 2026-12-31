@@ -45,4 +45,14 @@ window.ART = window.ART || {};
   };
 
   ART.signatureRegistry = SIGNATURES;
+
+  // Все файлы портретов: нужны для тихой фоновой предзагрузки.
+  ART.portraitUrls = function () {
+    const urls = [];
+    Object.keys(RASTER_PORTRAITS).forEach((key) => {
+      const raster = RASTER_PORTRAITS[key];
+      raster.moods.forEach((mood) => urls.push(`assets/portraits/${key}-${mood}.${raster.ext}`));
+    });
+    return urls;
+  };
 })();

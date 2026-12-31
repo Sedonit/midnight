@@ -371,154 +371,6 @@ body.reduce-motion .clock-hand { transition: none; }
 body.reduce-motion .intro-loader-clock.is-ring svg { animation: none; }
 
 /* ------------------------------------------------------------
-   2. АДМИН-ПАНЕЛЬ (ТЕСТ)
-   ------------------------------------------------------------ */
-.admin-chip {
-  position: absolute;
-  z-index: 55;
-  left: 0;
-  top: 46%;
-  transform: translateY(-50%);
-  padding: 10px 4px;
-  writing-mode: vertical-rl;
-  color: rgba(247, 240, 227, .78);
-  background: rgba(31, 43, 35, .82);
-  border: 1px dashed rgba(213, 183, 128, .45);
-  border-left: 0;
-  border-radius: 0 5px 5px 0;
-  font-family: var(--mono);
-  font-size: 6.5px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  opacity: .72;
-  box-shadow: 0 4px 10px rgba(5, 9, 7, .3);
-}
-.admin-chip:active { opacity: 1; transform: translateY(-50%) scale(.96); }
-.admin-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 78;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 18px;
-  opacity: 1;
-}
-.admin-layer[hidden] { display: none; }
-.admin-scrim {
-  position: absolute;
-  inset: 0;
-  background: rgba(9, 13, 11, .72);
-  backdrop-filter: blur(2.5px);
-}
-.admin-panel {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 366px;
-  max-height: 88%;
-  overflow-y: auto;
-  color: #2f2b25;
-  background:
-    linear-gradient(180deg, rgba(255, 252, 244, .72), transparent 110px),
-    repeating-linear-gradient(0deg, rgba(121, 88, 61, .028) 0 1px, transparent 1px 5px),
-    #f2e9d7;
-  border: 1px solid rgba(113, 59, 67, .36);
-  border-top: 3px solid #713b43;
-  border-radius: 4px;
-  box-shadow: 0 24px 50px rgba(4, 8, 6, .55), inset 0 1px 0 rgba(255, 255, 255, .6);
-  animation: admin-panel-in .32s cubic-bezier(.2, .8, .25, 1) both;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(121, 88, 61, .4) transparent;
-}
-@keyframes admin-panel-in {
-  from { opacity: 0; transform: translateY(14px) scale(.97); }
-  to { opacity: 1; transform: none; }
-}
-.admin-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 12px 10px 16px;
-  border-bottom: 1px dashed rgba(121, 88, 61, .32);
-}
-.admin-kicker {
-  color: #713b43;
-  font-family: var(--mono);
-  font-size: 8px;
-  letter-spacing: .13em;
-}
-.admin-head .icon-button {
-  width: 34px;
-  height: 34px;
-  color: #4a4136;
-  border-color: rgba(121, 88, 61, .42);
-  background: rgba(255, 250, 240, .45);
-}
-.admin-body { padding: 13px 16px 16px; }
-.admin-note {
-  margin: 0 0 12px;
-  padding: 8px 10px;
-  border-left: 2px solid #b17d38;
-  background: rgba(177, 125, 56, .09);
-  color: #5b5143;
-  font-size: 10.5px;
-  line-height: 1.5;
-}
-.admin-section + .admin-section {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px dashed rgba(121, 88, 61, .26);
-}
-.admin-section-title {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: #713b43;
-  font-family: var(--mono);
-  font-size: 7.5px;
-  letter-spacing: .13em;
-  text-transform: uppercase;
-}
-.admin-section-title::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(145, 63, 66, .72);
-}
-.admin-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 7px;
-  margin-top: 7px;
-}
-.admin-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 7px;
-  margin-top: 8px;
-}
-.admin-btn {
-  padding: 11px 11px;
-  color: #362f28;
-  background: linear-gradient(180deg, rgba(255, 252, 244, .8), rgba(238, 227, 206, .55));
-  border: 1px solid rgba(121, 88, 61, .34);
-  border-radius: 2px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 2px 0 rgba(121, 88, 61, .12);
-  font-family: var(--serif);
-  font-size: 12.5px;
-  font-weight: 700;
-  line-height: 1.25;
-  text-align: left;
-}
-.admin-btn:active { transform: translateY(1px); box-shadow: none; }
-.admin-btn-main { border-left: 3px solid #465f48; }
-.admin-btn-danger { color: #7c3539; border-color: rgba(145, 63, 66, .4); background: linear-gradient(180deg, rgba(255, 247, 240, .82), rgba(244, 228, 222, .62)); }
-.admin-btn-danger.admin-btn { border-left: 3px solid rgba(145, 63, 66, .65); }
-
-/* ------------------------------------------------------------
    3. СНЕГ ЗА ОКНАМИ
    ------------------------------------------------------------ */
 .window-snow {
@@ -1561,6 +1413,11 @@ body.reduce-motion .intro-loader-clock.is-ring svg { animation: none; }
   line-height: 1.62;
   letter-spacing: 0;
   text-transform: none;
+}
+.finale-intro-line em {
+  color: #f6dfb2;
+  font-style: italic;
+  font-weight: 600;
 }
 .finale-intro-line {
   display: block;
@@ -4409,17 +4266,14 @@ body.reduce-motion .gift-box-open { opacity: 1; }
 }
 .break-window-scene {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: auto;
-  width: calc(min(66dvh, calc(100vw * 1.7797)) * 0.540);
-  height: min(66dvh, calc(100vw * 1.7797));
-  max-width: 100%;
-  margin: 0 auto;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
   overflow: hidden;
   background: #1c1610;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+  box-shadow: none;
   animation: bw-enter 1.2s cubic-bezier(.2, .7, .25, 1) both;
 }
 @keyframes bw-enter {
@@ -4432,7 +4286,7 @@ body.reduce-motion .gift-box-open { opacity: 1; }
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   object-position: center top;
   transform: none;
   transition: none;
@@ -4586,8 +4440,8 @@ body.reduce-motion .bw-snow i { display: none; }
 /* Календарь: по центру, фон размыт, мягкое вытягивание листа. */
 .transition-layer:not(.is-finale) { background: #0e0b09; }
 .day-scene .calendar-bg-img {
-  filter: blur(9px) brightness(.58) saturate(.86);
-  transform: scale(1.09);
+  filter: blur(4.5px) brightness(.64) saturate(.9);
+  transform: scale(1.07);
 }
 .calendar-pad-wrap {
   left: 50%;
@@ -4835,7 +4689,7 @@ body.reduce-motion .bw-snow i { display: none; }
 /* Прокрутка без полосы прокрутки браузера. */
 *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
 html, body, .app-shell, .screen, .modal-layer, .gift-stage, .gift-reveal,
-.letter-stage, .document-stage, .compare-stage, .viewer-stage, .admin-body {
+.letter-stage, .document-stage, .compare-stage, .viewer-stage {
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
 }
@@ -5100,24 +4954,24 @@ body.reduce-motion .transition-layer.is-walking .gate-corridor { animation: none
 }
 .room-object.painting-object:active { background: rgba(255, 245, 220, .16); }
 .room-object.painting-object.painting-one {
-  left: 14.7cqw;
-  top: calc(27.8cqw - 29.47cqw);
-  width: 19.9cqw;
-  height: 29.1cqw;
+  left: 16.15cqw;
+  top: calc(32.1cqw - 29.47cqw);
+  width: 18.2cqw;
+  height: 26.8cqw;
   transform: rotate(0.8deg);
 }
 .room-object.painting-object.painting-two {
-  left: 34.35cqw;
-  top: calc(36.2cqw - 29.47cqw);
-  width: 11.6cqw;
-  height: 23.4cqw;
+  left: 34.8cqw;
+  top: calc(40.05cqw - 29.47cqw);
+  width: 10.6cqw;
+  height: 19.3cqw;
   transform: rotate(-1.2deg);
 }
-#screen-finale.stay-minute .room-object.painting-object.painting-one { top: calc(27.8cqw - 39.76cqw); }
-#screen-finale.stay-minute .room-object.painting-object.painting-two { top: calc(36.2cqw - 39.76cqw); }
+#screen-finale.stay-minute .room-object.painting-object.painting-one { top: calc(32.1cqw - 39.76cqw); }
+#screen-finale.stay-minute .room-object.painting-object.painting-two { top: calc(40.05cqw - 39.76cqw); }
 @media (max-height: 700px) {
-  .room-object.painting-object.painting-one { top: calc(27.8cqw - 28.2cqw); }
-  .room-object.painting-object.painting-two { top: calc(36.2cqw - 28.2cqw); }
+  .room-object.painting-object.painting-one { top: calc(32.1cqw - 28.2cqw); }
+  .room-object.painting-object.painting-two { top: calc(40.05cqw - 28.2cqw); }
 }
 
 .painting-frame {
@@ -5366,8 +5220,8 @@ body.reduce-motion .painting-spark { animation: none; opacity: .85; }
    ВЕРСИЯ 5: финальный экран после подарка — фон ниже, картины видны
    ============================================================ */
 #screen-finale.is-active.stay-minute .room-art-wrap img { top: -18.5%; }
-#screen-finale.stay-minute .room-object.painting-object.painting-one { top: calc(27.8cqw - 22.77cqw); }
-#screen-finale.stay-minute .room-object.painting-object.painting-two { top: calc(36.2cqw - 22.77cqw); }
+#screen-finale.stay-minute .room-object.painting-object.painting-one { top: calc(32.1cqw - 22.77cqw); }
+#screen-finale.stay-minute .room-object.painting-object.painting-two { top: calc(40.05cqw - 22.77cqw); }
 
 /* ============================================================
    ВЕРСИЯ 5 (продолжение): коридор, камин, подарки, перерыв, каретка
@@ -5398,15 +5252,22 @@ html, body { -webkit-user-select: none; user-select: none; }
 .transition-layer.is-finale .finale-intro-line { max-width: 318px; }
 .transition-layer.is-finale .gate-bg { object-position: 50% 48%; }
 
-/* Идём к двери на уровне глаз, а не в нижнюю часть двери. */
+/* Идём к двери: приближение плюс покачивание в такт шагам. */
 .transition-layer.is-finale .gate-corridor { transform-origin: 50% 50%; }
 .transition-layer.is-walking .gate-corridor {
-  animation: gate-walk-v3 3.2s cubic-bezier(.3, .4, .35, 1) both;
+  animation: gate-walk-v4 2.75s cubic-bezier(.3, .4, .35, 1) both;
 }
-@keyframes gate-walk-v3 {
-  0% { transform: translate3d(0, 0, 0) scale(1.01); filter: brightness(.95); }
-  38% { transform: translate3d(-14%, 11%, 0) scale(1.22); filter: brightness(1); }
-  100% { transform: translate3d(-21%, 16.5%, 0) scale(1.85); filter: brightness(1.12) blur(1.1px); }
+/* Шаги в steps-corridor.mp3: 0.31, 0.91, 1.52, 2.10 с — пики покачивания на этих моментах. */
+@keyframes gate-walk-v4 {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1.035); filter: brightness(.95); }
+  11.3% { transform: translate3d(-5.6%, 4%, 0) rotate(-.75deg) scale(1.07); filter: brightness(.98); }
+  22% { transform: translate3d(-7.25%, 5.95%, 0) rotate(.45deg) scale(1.135); }
+  33.1% { transform: translate3d(-10.6%, 10.4%, 0) rotate(.75deg) scale(1.2); filter: brightness(1); }
+  44% { transform: translate3d(-14.85%, 10.55%, 0) rotate(-.45deg) scale(1.3); }
+  55.3% { transform: translate3d(-17.55%, 13.33%, 0) rotate(-.75deg) scale(1.4); }
+  66% { transform: translate3d(-16.3%, 13.02%, 0) rotate(.45deg) scale(1.5); }
+  76.4% { transform: translate3d(-16.73%, 15.2%, 0) rotate(.75deg) scale(1.61); }
+  100% { transform: translate3d(-21%, 16.5%, 0) rotate(0deg) scale(1.85); filter: brightness(1.12) blur(1.1px); }
 }
 body.reduce-motion .transition-layer.is-walking .gate-corridor { animation: none !important; }
 
@@ -5671,54 +5532,6 @@ body.reduce-motion .room-fire-embers i { animation: none !important; opacity: .5
 }
 .gift-layer[data-gift="baking"] .gift-reveal-inside li::before { content: "◆"; font-size: 6px; top: 3px; }
 .gift-layer[data-gift="road"] .gift-reveal-inside li::before { content: "→"; font-size: 9px; top: 0; }
-.gift-reveal-plan {
-  width: 100%;
-  max-width: 328px;
-  margin-top: 9px;
-  text-align: left;
-}
-.gift-reveal-plan h3 {
-  margin: 0 0 5px;
-  color: var(--gc-accent);
-  font-family: var(--mono);
-  font-size: 6.8px;
-  letter-spacing: .11em;
-  text-transform: uppercase;
-}
-.gift-reveal-plan ol {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: gplan;
-}
-.gift-reveal-plan li {
-  counter-increment: gplan;
-  position: relative;
-  padding-left: 21px;
-  color: var(--gc-muted);
-  font-family: var(--serif);
-  font-size: 11.5px;
-  line-height: 1.38;
-}
-.gift-reveal-plan li::before {
-  content: counter(gplan);
-  position: absolute;
-  left: 0;
-  top: 1px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  background: var(--gc-accent);
-  color: var(--gc-num-ink);
-  font-family: var(--mono);
-  font-size: 7px;
-  font-weight: 700;
-}
 .gift-reveal-why {
   margin-top: 10px;
   max-width: 328px;
@@ -5756,3 +5569,445 @@ body.reduce-motion .gift-reveal-art { transition: none !important; opacity: 1; t
 }
 .room-fire-glow { z-index: 1; opacity: .2; }
 .room-fire-embers { z-index: 2; }
+
+/* ============================================================
+   ВЕРСИЯ 11: плашки картин — новогодние открытки из бумаги
+   ============================================================ */
+.sheet.is-painting {
+  color: #4a4034;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255, 255, 255, .8) 0 2px, transparent 2.6px),
+    radial-gradient(circle at 84% 14%, rgba(255, 255, 255, .65) 0 2.2px, transparent 2.8px),
+    radial-gradient(circle at 72% 22%, rgba(255, 255, 255, .5) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 18% 34%, rgba(255, 255, 255, .45) 0 1.5px, transparent 2px),
+    repeating-linear-gradient(0deg, rgba(121, 88, 61, .025) 0 1px, transparent 1px 6px),
+    #f5ecd9;
+  border: 1px solid rgba(110, 50, 48, .35);
+  border-top: 0;
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 -22px 60px rgba(12, 17, 13, .5), inset 0 1px 0 rgba(255, 255, 255, .65);
+}
+.sheet.is-painting::before {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 7px;
+  background: repeating-linear-gradient(90deg, #8a3338 0 16px, #f5ecd9 16px 20px, #2f5a3f 20px 36px, #f5ecd9 36px 40px);
+  opacity: 1;
+}
+.sheet.is-painting .sheet-head {
+  padding: 16px 16px 11px 19px;
+  background: linear-gradient(180deg, rgba(47, 90, 63, .09), transparent);
+  border-bottom: 1px dashed rgba(110, 50, 48, .28);
+}
+.sheet.is-painting .sheet-head .mono { color: #7b3035; letter-spacing: .15em; }
+.sheet.is-painting .sheet-head .mono::before { border-color: #2f5a3f; background: #2f5a3f; }
+.sheet.is-painting .sheet-head .icon-button {
+  color: #4a4034;
+  border-color: rgba(110, 50, 48, .35);
+  background: rgba(255, 250, 240, .6);
+}
+.sheet.is-painting .sheet-head .icon-button:hover { background: rgba(255, 250, 240, .9); }
+.sheet.is-painting .sheet-content { color: #4a4034; padding-top: 16px; }
+.sheet.is-painting .sheet-content > h2 { color: #2f2b25; text-shadow: none; }
+.sheet.is-painting .sheet-content > h2::after { background: #2f5a3f; opacity: .9; }
+.painting-note { gap: 14px; }
+.painting-note-photo { width: min(68%, 224px); margin: 4px auto 0; }
+.painting-photo-wrap {
+  padding: 8px;
+  border-radius: 3px;
+  background: #fffaf0;
+  border: 1px solid #d6c3a2;
+  box-shadow: 0 10px 22px rgba(45, 34, 22, .22), inset 0 0 0 1px rgba(255, 255, 255, .7);
+  transform: rotate(-1deg);
+}
+.painting-photo-wrap::before { display: none; }
+.painting-photo-wrap img {
+  aspect-ratio: .95 / 1;
+  object-position: 50% 30%;
+  border: 1px solid rgba(90, 60, 35, .4);
+  filter: saturate(.98) contrast(1.02);
+}
+.painting-note-photo figcaption {
+  margin-top: 12px;
+  color: #7b3035;
+  font-size: 15px;
+  font-weight: 600;
+}
+.painting-note-sign {
+  display: block;
+  margin-top: 3px;
+  color: #6b6255;
+  font-family: var(--mono);
+  font-size: 7.5px;
+  font-style: normal;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.painting-note-text p { color: #4a4034; font-size: 13.5px; line-height: 1.56; }
+.painting-note-text p + p { margin-top: 9px; }
+.sheet.is-painting .settings-actions {
+  border-top: 1px dashed rgba(110, 50, 48, .28);
+  margin-top: 16px;
+}
+.sheet.is-painting .settings-actions .btn-primary {
+  min-height: 50px;
+  color: #f7efe0;
+  background: linear-gradient(180deg, #3b6b4c 0%, #2f5a3f 55%, #234630 100%);
+  border: 1px solid rgba(247, 239, 224, .35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 3px 0 rgba(22, 38, 28, .65), 0 8px 18px rgba(0, 0, 0, .28);
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.sheet.is-painting .settings-actions .btn-primary:active {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 1px 0 rgba(22, 38, 28, .65);
+}
+
+/* ============================================================
+   ВЕРСИЯ 12: ночная финальная комната — затемнение и локальный свет
+   ============================================================ */
+#screen-finale .room-art-wrap img {
+  filter: brightness(.46) saturate(.9) contrast(1.02);
+  transition: filter 1.4s ease;
+}
+#screen-finale.stay-minute .room-art-wrap img {
+  filter: brightness(.42) saturate(.88) contrast(1.02);
+}
+#screen-finale .room-lighting {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#screen-finale .room-lighting img {
+  position: absolute;
+  left: 0;
+  top: calc(-29.47cqw);
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  filter: brightness(1.16) saturate(1.06) contrast(1.02);
+  transition: opacity 1.4s ease, filter 1.4s ease;
+  pointer-events: none;
+}
+#screen-finale.stay-minute .room-lighting img { top: calc(-22.77cqw); }
+@media (max-height: 700px) {
+  #screen-finale .room-lighting img { top: calc(-28.21cqw); }
+  #screen-finale.stay-minute .room-lighting img { top: calc(-22.77cqw); }
+}
+/* Свет от камина, свечей над картинами, фонаря на окне и немного от окна. */
+#screen-finale .room-lit-ambient {
+  -webkit-mask-composite: source-over;
+  mask-composite: add;
+  -webkit-mask-image:
+    radial-gradient(ellipse 27% 21% at 32% 53%, #000 0%, rgba(0, 0, 0, .86) 32%, rgba(0, 0, 0, .26) 64%, transparent 86%),
+    radial-gradient(ellipse 11% 14% at 14% 28.5%, #000 0%, rgba(0, 0, 0, .7) 45%, transparent 100%),
+    radial-gradient(ellipse 14% 16% at 31% 28%, rgba(0, 0, 0, .72) 0%, rgba(0, 0, 0, .35) 55%, transparent 100%),
+    radial-gradient(ellipse 11% 14% at 49.5% 30%, #000 0%, rgba(0, 0, 0, .7) 45%, transparent 100%),
+    radial-gradient(ellipse 11% 10% at 63.5% 52%, rgba(0, 0, 0, .95) 0%, rgba(0, 0, 0, .5) 48%, transparent 100%),
+    radial-gradient(ellipse 21% 22% at 72% 32%, rgba(0, 0, 0, .26) 0%, rgba(0, 0, 0, .12) 55%, transparent 100%);
+  mask-image:
+    radial-gradient(ellipse 27% 21% at 32% 53%, #000 0%, rgba(0, 0, 0, .86) 32%, rgba(0, 0, 0, .26) 64%, transparent 86%),
+    radial-gradient(ellipse 11% 14% at 14% 28.5%, #000 0%, rgba(0, 0, 0, .7) 45%, transparent 100%),
+    radial-gradient(ellipse 14% 16% at 31% 28%, rgba(0, 0, 0, .72) 0%, rgba(0, 0, 0, .35) 55%, transparent 100%),
+    radial-gradient(ellipse 11% 14% at 49.5% 30%, #000 0%, rgba(0, 0, 0, .7) 45%, transparent 100%),
+    radial-gradient(ellipse 11% 10% at 63.5% 52%, rgba(0, 0, 0, .95) 0%, rgba(0, 0, 0, .5) 48%, transparent 100%),
+    radial-gradient(ellipse 21% 22% at 72% 32%, rgba(0, 0, 0, .26) 0%, rgba(0, 0, 0, .12) 55%, transparent 100%);
+}
+/* Отдельный свет на столик с конвертом и подарком; после открытия обоих он гаснет. */
+#screen-finale .room-lit-table {
+  filter: brightness(1.2) saturate(1.08) contrast(1.02);
+  -webkit-mask-image: radial-gradient(ellipse 38% 20% at 58% 82%, rgba(0, 0, 0, .98) 0%, rgba(0, 0, 0, .85) 40%, rgba(0, 0, 0, .3) 70%, transparent 100%);
+  mask-image: radial-gradient(ellipse 38% 20% at 58% 82%, rgba(0, 0, 0, .98) 0%, rgba(0, 0, 0, .85) 40%, rgba(0, 0, 0, .3) 70%, transparent 100%);
+}
+#screen-finale.stay-minute .room-lit-table { opacity: .28; }
+#screen-finale.stay-minute .room-lit-ambient { opacity: .9; }
+
+
+
+/* ============================================================
+   ВЕРСИЯ 14: мягкий низ комнаты и коридор без чёрных краёв
+   ============================================================ */
+/* Световой слой комнаты гаснет к низу вместе с фоном, без резкой границы. */
+#screen-finale .room-lighting {
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, rgba(0, 0, 0, .55) 91%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 78%, rgba(0, 0, 0, .55) 91%, transparent 100%);
+}
+#screen-finale .room-art-wrap {
+  -webkit-mask-image: linear-gradient(to bottom, #000 82%, rgba(0, 0, 0, .55) 93%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 82%, rgba(0, 0, 0, .55) 93%, transparent 100%);
+}
+#screen-finale .room-vignette {
+  background:
+    linear-gradient(to bottom, rgba(28, 21, 17, .14), transparent 18%, transparent 62%, rgba(23, 14, 11, .55) 84%, rgba(24, 14, 11, .96) 96%, #1c110e 100%);
+}
+/* Коридор: запас по краям, чтобы при покачивании и приближении фон не заканчивался. */
+.transition-layer.is-finale .gate-scene { background: #1a120e; }
+.transition-layer.is-finale .gate-bg {
+  left: -5%;
+  top: -5%;
+  width: 110%;
+  height: 110%;
+  max-width: none;
+}
+.transition-layer.is-walking .gate-corridor {
+  animation-name: gate-walk-v5;
+}
+@keyframes gate-walk-v5 {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1.045); filter: brightness(.95); }
+  11.3% { transform: translate3d(-5.6%, 4%, 0) rotate(-.75deg) scale(1.15); filter: brightness(.98); }
+  22% { transform: translate3d(-7.25%, 5.95%, 0) rotate(.45deg) scale(1.2); }
+  33.1% { transform: translate3d(-10.6%, 10.4%, 0) rotate(.75deg) scale(1.31); filter: brightness(1); }
+  44% { transform: translate3d(-14.85%, 10.55%, 0) rotate(-.45deg) scale(1.46); }
+  55.3% { transform: translate3d(-17.55%, 13.33%, 0) rotate(-.75deg) scale(1.57); }
+  66% { transform: translate3d(-16.3%, 13.02%, 0) rotate(.45deg) scale(1.54); }
+  76.4% { transform: translate3d(-16.73%, 15.2%, 0) rotate(.75deg) scale(1.64); }
+  100% { transform: translate3d(-21%, 16.5%, 0) rotate(0deg) scale(1.88); filter: brightness(1.12) blur(1.1px); }
+}
+
+/* ============================================================
+   ВЕРСИЯ 15: календарь без видимой подмены рисунка
+   ============================================================ */
+/* За листом сразу лежит уже следующий день: два готовых слоя, без смены src на виду. */
+.calendar-pad-next { z-index: 1; opacity: 0; }
+.calendar-pad-wrap.is-tearing .calendar-pad-next,
+.calendar-pad-wrap.is-swapped .calendar-pad-next { opacity: 1; animation: none; }
+.calendar-pad-wrap.is-swapped #calendar-pad { opacity: 0; animation: none; }
+
+/* ============================================================
+   ВЕРСИЯ 16: ночное освещение финального коридора
+   ============================================================ */
+/* Полночь: холодный общий свет, тёплые пятна только у двери, лампы и бра. */
+.transition-layer.is-finale .gate-scene { background: #05070c; }
+.transition-layer.is-finale .gate-bg {
+  filter: brightness(.62) saturate(.76) contrast(1.08) hue-rotate(-8deg);
+}
+/* Затемнение в координатах экрана: от кадрирования фото не зависит. */
+.transition-layer.is-finale .gate-corridor::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(5, 9, 18, .66) 0%, rgba(5, 9, 18, .4) 24%, rgba(4, 8, 16, .18) 46%, rgba(3, 6, 13, .56) 76%, rgba(1, 2, 6, .95) 100%),
+    radial-gradient(ellipse 120% 95% at 50% 44%, transparent 52%, rgba(2, 4, 9, .6) 100%);
+}
+
+/* ВЕРСИЯ 16.1: свет привязан к самой картинке.
+   Рамка повторяет object-fit: cover (фото 471×836, object-position: 50% 48%).
+   Поэтому пятна света остаются на двери, бра, лампе и окне при любой ширине экрана. */
+.transition-layer.is-finale .gate-corridor { container-type: size; }
+.transition-layer.is-finale .gate-corridor::after,
+.transition-layer.is-finale .gate-door-glow {
+  position: absolute;
+  inset: auto;
+  left: 50%;
+  top: 48%;
+  width: max(100cqw, calc(100cqh * 471 / 836));
+  height: max(100cqh, calc(100cqw * 836 / 471));
+  transform: translate(-50%, -48%);
+  border-radius: 0;
+  filter: none;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.transition-layer.is-finale .gate-corridor::after {
+  content: "";
+  z-index: 3;
+  background:
+    /* проём двери: тёплый свет из комнаты */
+    radial-gradient(ellipse 7% 22% at 68% 44%, rgba(255, 176, 104, .30) 0%, rgba(255, 150, 80, .12) 46%, transparent 78%),
+    /* отблеск на полу перед дверью */
+    radial-gradient(ellipse 19% 9% at 68% 65%, rgba(255, 160, 88, .14) 0%, rgba(255, 150, 80, .05) 44%, transparent 74%),
+    /* кромка дверного полотна */
+    radial-gradient(ellipse 1.8% 24% at 63.5% 44%, rgba(255, 172, 98, .12) 0%, transparent 72%),
+    /* бра на стене */
+    radial-gradient(ellipse 14% 15% at 16% 25%, rgba(255, 188, 112, .24) 0%, rgba(255, 170, 86, .1) 42%, transparent 72%),
+    /* потолочная лампа */
+    radial-gradient(ellipse 14% 9% at 59% 18%, rgba(255, 205, 142, .18) 0%, transparent 70%),
+    /* окно: холодный свет */
+    radial-gradient(ellipse 14% 24% at 94% 40%, rgba(120, 158, 204, .12) 0%, transparent 72%);
+}
+/* Огонь в комнате за дверью: лёгкое мерцание тёплого пятна. */
+.transition-layer.is-finale .gate-door-glow {
+  z-index: 4;
+  opacity: .7;
+  background:
+    radial-gradient(ellipse 6% 18% at 68.5% 45%, rgba(255, 205, 130, .4) 0%, rgba(255, 170, 80, .12) 42%, transparent 70%);
+}
+.transition-layer.is-finale.is-leaving .gate-corridor { filter: brightness(1.12); }
+
+/* ============================================================
+   ВЕРСИЯ 17: баги и адаптив под разные размеры телефонов
+   ============================================================ */
+
+/* 1. Повторный показ дела (вопрос, осмотр, сверка) не запускает
+   анимацию карточек документов заново. */
+.case-scroll.is-refresh .doc-card,
+.case-scroll.is-refresh .inspect-slip.is-revealed p { animation: none; }
+
+/* 2. «Отдохнуть» — своя панель под документом, не поверх листа. */
+.viewer-layer .viewer-stage { order: 2; }
+.viewer-layer .viewer-rest {
+  position: static;
+  order: 3;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 9px 18px calc(12px + var(--safe-bottom));
+  transform: none;
+  border: 0;
+  border-top: 1px solid rgba(238,229,213,.14);
+  border-radius: 0;
+  background: var(--forest-deep);
+  box-shadow: none;
+}
+.viewer-layer .viewer-rest::before { display: none; }
+.viewer-layer .viewer-rest .btn-main-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 30px;
+  border-radius: 3px;
+  color: var(--paper-light);
+  background: var(--forest);
+  border: 1px solid rgba(213,183,128,.52);
+  box-shadow: 0 3px 0 rgba(14,22,17,.85), 0 8px 16px rgba(6,10,8,.3);
+  font-size: 14px;
+}
+.viewer-layer.has-fatigue .viewer-stage { padding-bottom: calc(26px + var(--safe-bottom)); }
+/* Значок усталости — вверху под шапкой, а не поверх листа. */
+.viewer-layer .fatigue-badge { top: calc(var(--safe-top) + 54px); bottom: auto; right: 14px; }
+
+/* 3. Меню-конверт: лист входит в карман конверта без зазора на любом экране.
+   Лист выходит из конверта сразу плотным, без полупрозрачного «призрака»
+   над конвертом и без пустого конверта. */
+@keyframes desk-letter-slide-v17 {
+  0% { transform: translateY(46px) rotate(.5deg); }
+  70% { transform: translateY(-5px) rotate(-.25deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+/* Лист не прячется отдельно от конверта: появляется вместе с ним и только потом
+   плавно поднимается из кармана. */
+.desk-layer.is-open .desk-letter {
+  animation: desk-letter-slide-v17 .7s .52s cubic-bezier(.18, .82, .24, 1) both;
+}
+.desk-letter {
+  margin-bottom: 36px;
+  padding-bottom: 112px;
+  max-height: calc(100dvh - 84px);
+}
+.desk-env-back,
+.desk-env-pocket { pointer-events: none; }
+@media (max-height: 620px) {
+  .desk-letter-head { padding-top: 8px; padding-bottom: 8px; }
+  .desk-panel { padding-top: 10px; }
+  .desk-panel h2 { font-size: 23px; }
+  .desk-panel h2::after { margin-top: 6px; }
+  .desk-panel .sheet-lead { margin-top: 6px; font-size: 11.5px; line-height: 1.42; }
+  .desk-actions { gap: 6px; margin-top: 9px; padding-top: 9px; }
+  .desk-btn { min-height: 44px; padding-top: 8px; padding-bottom: 8px; font-size: 14px; }
+}
+
+/* 4. Финальная комната: на высоких экранах текст сам встаёт по центру
+   свободного места, внизу не остаётся пустой полосы. */
+#screen-finale .finale-copy { margin-top: auto; margin-bottom: auto; }
+#screen-finale .finale-actions { margin-top: 0; }
+
+/* ============================================================
+   ВЕРСИЯ 18: подарок — плавные переходы и закрытие
+   ============================================================ */
+
+/* Переход от коробки к карточке подарка: сцена гаснет быстрее и до конца,
+   поэтому текст не просвечивает за карточкой и не пропадает рывком. */
+.gift-scene.is-revealing {
+  transition: filter .5s ease, opacity .5s ease, transform .7s cubic-bezier(.4, 0, .2, 1);
+}
+
+/* Плавное закрытие окна подарка. */
+.gift-layer { transition: opacity .4s ease; }
+.gift-layer.is-closing { opacity: 0; pointer-events: none; }
+.gift-layer.is-closing .gift-reveal-card {
+  opacity: 0;
+  transform: translateY(30px) scale(.96);
+  transition: opacity .3s ease, transform .4s cubic-bezier(.4, 0, .6, 1);
+}
+.gift-layer.is-closing .gift-scene {
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity .32s ease, transform .4s ease;
+}
+
+/* ============================================================
+   ВЕРСИЯ 19: конверт меню без «закрытого» виду и четвёртый подарок
+   ============================================================ */
+
+/* Лист выходит из открытого конверта: у кармана прямая верхняя кромка,
+   без V-выреза и линий закрытого клапана. */
+.desk-env-pocket {
+  clip-path: none;
+  border-radius: 2px 2px 3px 3px;
+  background:
+    repeating-linear-gradient(90deg, rgba(96, 72, 46, .045) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(0deg, rgba(96, 72, 46, .03) 0 1px, transparent 1px 5px),
+    linear-gradient(180deg, #d9c5a2 0%, #c5ad86 48%, #ad9068 100%);
+  box-shadow:
+    inset 0 12px 16px -10px rgba(72, 52, 30, .5),
+    inset 0 0 0 1px rgba(255, 248, 236, .14),
+    inset 0 -22px 28px rgba(96, 70, 42, .2);
+  filter: drop-shadow(0 -6px 10px rgba(8, 10, 8, .24));
+}
+.desk-env-pocket::after { display: none; }
+
+/* Подарок «Свой устав» (для профиля «Принцип»). */
+.gift-layer[data-gift="charter"] {
+  --gc-bg1: rgba(36, 46, 58, .96);
+  --gc-bg2: rgba(20, 27, 36, .97);
+  --gc-ink: #f1ece0;
+  --gc-muted: rgba(241, 236, 224, .84);
+  --gc-accent: #e2c286;
+  --gc-border: rgba(226, 194, 134, .34);
+  --gc-chip-bg: rgba(226, 194, 134, .09);
+  --gc-why-bg: rgba(226, 194, 134, .12);
+  --gc-btn-bg: linear-gradient(180deg, #3e4d5c 0%, #2f3b48 55%, #232d38 100%);
+  --gc-btn-bg-hover: linear-gradient(180deg, #4a5b6c 0%, #394755 55%, #2a3641 100%);
+  --gc-btn-ink: #f6f0e2;
+  --gc-num-ink: #1a222b;
+  --gc-radius: 10px;
+  --gc-card-border: rgba(226, 194, 134, .36);
+  --gc-art-radius: 6px;
+}
+.gift-layer[data-gift="charter"] .gift-reveal-card::before {
+  height: 4px;
+  background: repeating-linear-gradient(90deg, #c9a15e 0 14px, transparent 14px 26px);
+  opacity: .75;
+}
+.gift-layer[data-gift="charter"] .gift-reveal-art {
+  border: 4px solid #f4ecdc;
+  outline: 1px solid rgba(226, 194, 134, .3);
+  box-shadow: 0 16px 32px rgba(6, 10, 14, .55);
+}
+
+/* ============================================================
+   ВЕРСИЯ 20: без анимации язычка конверта, плавная смена текста при закрытии подарка
+   ============================================================ */
+
+/* Язычок конверта в меню больше не поднимается и не виден. */
+.desk-layer.is-open .desk-env-flap,
+.desk-env-flap {
+  display: none !important;
+  animation: none !important;
+}

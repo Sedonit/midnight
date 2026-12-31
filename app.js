@@ -266,9 +266,6 @@
   const loaderClock = $(".intro-loader-clock");
   const loaderPlate = $(".intro-loader-plate");
   const introFootnote = $("#intro-footnote");
-  const adminLayer = $("#admin-layer");
-  const adminChip = $("#admin-chip");
-  const adminPanel = $("#admin-panel");
   const documentStage = $("#document-stage");
   const compareStage = $("#compare-stage");
   const letterBody = $("#letter-body");
@@ -641,10 +638,10 @@
       const curNum = 28 + (day - 1);
       const nextNum = 28 + day;
       urls.add("assets/illustrations/calendar-bg.webp");
-      urls.add(`assets/calendar/${curNum}.webp`);
-      urls.add(`assets/calendar/${nextNum}.webp`);
-      if (curNum <= 30) urls.add(`assets/calendar/sheet-${curNum}.webp`);
-      if (nextNum <= 30) urls.add(`assets/calendar/sheet-${nextNum}.webp`);
+      urls.add(`assets/calendar-svg/pad-${curNum}.svg`);
+      urls.add(`assets/calendar-svg/pad-${nextNum}.svg`);
+      if (curNum <= 30) urls.add(`assets/calendar-svg/sheet-${curNum}.svg`);
+      if (nextNum <= 30) urls.add(`assets/calendar-svg/sheet-${nextNum}.svg`);
     }
     if (day === 3) {
       urls.add("assets/illustrations/corridor-final-bg.webp");
@@ -668,6 +665,34 @@
     if (preloadedDays.has(key)) return Promise.resolve();
     preloadedDays.add(key);
     return Promise.all(dayAssetUrls(key).map(loadImage));
+  }
+
+  /* Все картинки игры: заставка, три смены, финал, все портреты и подписи. */
+  function allGameAssetUrls() {
+    const urls = new Set(introAssetUrls());
+    [1, 2, 3].forEach((day) => dayAssetUrls(day).forEach((url) => urls.add(url)));
+    if (typeof ART.portraitUrls === "function") ART.portraitUrls().forEach((url) => urls.add(url));
+    if (ART.signatureRegistry) ART.signatureRegistry.forEach((item) => { if (item.file) urls.add(item.file); });
+    return [...urls];
+  }
+
+  /* Тихая фоновая догрузка: по одной-две картинки в свободное время браузера.
+     Так в ответственный момент (переход дня, финал, открытие дела) ничего
+     не грузится и не нагружает процессор. */
+  function preloadAllAssets() {
+    const queue = allGameAssetUrls().filter((url) => !preloadedImages.has(url));
+    if (!queue.length) return;
+    const idle = typeof window.requestIdleCallback === "function"
+      ? window.requestIdleCallback.bind(window)
+      : (fn) => setTimeout(() => fn({ timeRemaining: () => 8 }), 120);
+    let index = 0;
+    const step = () => {
+      if (index >= queue.length) return;
+      loadImage(queue[index++]);
+      if (index < queue.length) loadImage(queue[index++]);
+      idle(step, { timeout: 800 });
+    };
+    idle(step, { timeout: 800 });
   }
 
   function introAssetUrls() {
@@ -979,7 +1004,7 @@
     void deskLayer.offsetWidth;
     deskLayer.classList.add("is-open");
     deskPanel.classList.remove("is-fresh", "is-swapping");
-    renderDeskPanel(view, { stagger: prefersReduced() ? "0s" : "1.2s" });
+    renderDeskPanel(view, { stagger: prefersReduced() ? "0s" : "0.28s" });
     AUDIO.sfx("envelopeOpen");
   }
 
@@ -1027,8 +1052,8 @@
     } else if (screen === "intro") {
       AUDIO.setScene("intro");
       AUDIO.setTheme("winter");
-    } else if (screen === "dialogue") {
-      AUDIO.setScene("office");
+    } else if (screen === "dialogue" || screen === "result") {
+      AUDIO.setScene("dialogue");
       AUDIO.setTheme(state.day >= 3 ? "last" : "office");
     } else {
       AUDIO.setScene("office");
@@ -1418,25 +1443,30 @@
   /* ---------- пасхалки: две картины у камина в финальной комнате ---------- */
   const ROOM_PAINTINGS = {
     1: {
-      kicker: "ПАСХАЛКА · КАРТИНА У КАМИНА",
-      title: "«С новым годом, пупсик»",
+      kicker: "ПАСХАЛКА · КАРТИНА НАД КАМИНОМ",
+      title: "«С новым годом, пупсик)»",
       img: "assets/paintings/1.webp",
-      alt: "Картина над камином: человек в новогоднем колпаке",
-      caption: "с новым годом пупсик",
+      alt: "Картина над камином: портрет человека в новогоднем колпаке",
+      caption: "Егор, собственной персоной",
+      signature: "",
       paragraphs: [
-        "Большой портрет над камином смотрит на вас с той же строгостью, с какой вы закрывали девятое дело. Праздник праздником, а порядок нужен.",
-        "Надпись на картине похожа на тост, который никто не репетировал. В отделе кадров говорят, что автор неизвестен. В бухгалтерии — что автор в отпуске."
+        "Большой портрет над камином наводит на мысли, что в этой картине явно есть какой-то посыл… Хм… какой же?",
+        "Вы внимательно смотрите на картину, разглядывая все тончайшие детали, и вам кажется, что он поздравляет вас с Новым годом! Конечно, именно так — а как ещё?",
+        "Портрет смотрит строго, но без злобы. Наверное, это и есть самое тёплое поздравление, которое можно повесить над камином. Праздник всё-таки стучится в дверь, даже если сам не признаётся."
       ]
     },
     2: {
       kicker: "ПАСХАЛКА · КАРТИНА У КАМИНА",
-      title: "«Дед Мороз и зеленка»",
+      title: "«Дед Мороз затусовался с Гринчем»",
       img: "assets/paintings/2.webp",
-      alt: "Картина у камина: Дед Мороз и зелёный персонаж с бокалом",
-      caption: "дед мороз и зеленка",
+      alt: "Картина у камина: Дед Мороз и Гринч",
+      caption: "Совместная туса",
+      signature: "",
       paragraphs: [
-        "Вторая картина меньше первой, но смотрит так же внимательно. Дед Мороз на ней будто зашёл погреться и остался до конца смены.",
-        "Если долго смотреть на огонь в камине, кажется, что картина подмигивает. Мы не проверяли. Но на всякий случай кивните ей в ответ."
+        "Вторая картина уже поменьше первой, но такая же насыщенная.",
+        "Вы внимательно смотрите на картину и видите, как Гринч тусуется с Дедом Морозом? Серьёзно?",
+        "Вас окутывает улыбка от таких странностей. Немного осмотрев картину, вы с улыбкой отходите от неё.",
+        "Кто бы мог подумать, что у главного похитителя Рождества и главного по доставке подарков найдётся общий вечер. В праздники всё-таки случаются чудеса."
       ]
     }
   };
@@ -1452,11 +1482,9 @@
       html: `<div class="painting-note">
         <figure class="painting-note-photo">
           <span class="painting-photo-wrap">
-            <img src="${painting.img}" alt="${painting.alt}" loading="lazy" decoding="async">
-            <span class="painting-photo-garland" aria-hidden="true"></span>
-            <span class="painting-photo-bow" aria-hidden="true"></span>
+            <img src="${painting.img}" alt="${painting.alt}" decoding="async">
           </span>
-          <figcaption>${painting.caption}</figcaption>
+          <figcaption>${painting.caption}${painting.signature ? `<span class="painting-note-sign">${painting.signature}</span>` : ""}</figcaption>
         </figure>
         <div class="painting-note-text">
           ${painting.paragraphs.map((text) => `<p>${text}</p>`).join("")}
@@ -1592,6 +1620,8 @@
     clearBreakTimers();
     if (toastRegion) toastRegion.innerHTML = "";
     resetBreakStage();
+    // На перерыве тиканье часов в офисе не нужно.
+    if (AUDIO.started) AUDIO.setScene("dialogue");
     breakLayer.hidden = false;
     breakLayer.classList.remove("is-open");
     void breakLayer.offsetWidth;
@@ -1625,6 +1655,7 @@
     breakLayer.classList.remove("is-open");
     breakLayer.hidden = true;
     resetBreakStage();
+    if (AUDIO.started && screenIds.office && screenIds.office.classList.contains("is-active")) AUDIO.setScene("office");
   }
 
   function finishBreak() {
@@ -1754,6 +1785,8 @@
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7.2v.2"/></svg>
       <span>Прежде чем ставить печать, откройте все бумаги. Хотя бы для вида, что вы работаете.</span>
     </div>`;
+    const quiet = options.quietDocs === true;
+    caseScroll.classList.toggle("is-refresh", quiet);
     caseScroll.innerHTML = `
       <header class="case-brief">
         <div class="case-brief-label"><span class="mono">ДЕЛО ${c.number} · ${escapeHTML(c.place)}</span></div>
@@ -1911,7 +1944,7 @@
     }
     const speaker = DATA.characters[question.speaker || c.speaker] || DATA.characters[c.speaker] || DATA.characters.varga;
     const y = caseScroll.scrollTop;
-    renderCase({ scrollTop: y });
+    renderCase({ scrollTop: y, quietDocs: true });
     openSheet({
       kicker: `УТОЧНЕНИЕ · ДЕЛО ${c.number}`,
       title: question.q,
@@ -1943,7 +1976,7 @@
     saveState();
     const y = caseScroll.scrollTop;
     addFatigue(1);
-    renderCase({ scrollTop: y });
+    renderCase({ scrollTop: y, quietDocs: true });
     AUDIO.sfx("pencil");
     flash();
   }
@@ -1996,7 +2029,7 @@
     if (c.audit.flag) state.flags[c.audit.flag] = true;
     saveState();
     if (currentCase().id === c.id) {
-      renderCase({ scrollTop: caseScroll.scrollTop });
+      renderCase({ scrollTop: caseScroll.scrollTop, quietDocs: true });
     }
     AUDIO.sfx("success");
     flash();
@@ -2116,7 +2149,7 @@
       return;
     }
     const { c, option } = found;
-    setMusicThemeForScreen("office");
+    setMusicThemeForScreen("result");
     showScreen("result");
     $("#result-case-id").textContent = `ДЕЛО № ${c.number} · ${DATA.dayDates[c.day]}`;
     const stamp = $("#result-stamp");
@@ -2260,13 +2293,15 @@
     app.dataset.tod = "night";
     const currentDay = nextDay - 1;
     const pad = $("#calendar-pad");
+    const padNext = $("#calendar-pad-next");
     const sheet = $("#calendar-sheet");
     const padWrap = $("#calendar-pad-wrap");
     // День 1 — это листок «29», день 2 — «30», день 3 — «31».
     const calNum = (day) => 28 + day;
-    const setPad = (day) => { if (pad) pad.src = `assets/calendar/${calNum(day)}.webp`; };
-    const setSheet = (day) => { if (sheet) sheet.src = `assets/calendar/sheet-${calNum(day)}.webp`; };
+    const setPad = (day, img = pad) => { if (img) img.src = `assets/calendar-svg/pad-${calNum(day)}.svg`; };
+    const setSheet = (day) => { if (sheet) sheet.src = `assets/calendar-svg/sheet-${calNum(day)}.svg`; };
     setPad(currentDay);
+    setPad(nextDay, padNext);
     setSheet(currentDay);
     if (padWrap) padWrap.classList.remove("is-tearing", "is-swapped");
     if (pad) { pad.style.animation = "none"; void pad.offsetWidth; pad.style.animation = ""; }
@@ -2298,7 +2333,6 @@
       }, 620);
       transitionTimeout(() => {
         if (transitionLayer.hidden || transitionLayer.classList.contains("is-finale")) return;
-        setPad(nextDay);
         if (sheet) sheet.style.display = "none";
         if (padWrap) {
           padWrap.classList.remove("is-tearing");
@@ -2328,15 +2362,23 @@
 
   function showFinaleTransition() {
     preloadDayAssets(3);
+    // В коридоре и на финальной заставке часов в офисе быть не должно.
+    if (AUDIO.started) AUDIO.setScene("dialogue");
     app.dataset.tod = "night";
     clearTransitionTimers();
     transitionLayer.hidden = false;
     transitionLayer.classList.remove("is-leaving", "is-ready", "is-walking", "is-blackout");
     transitionLayer.classList.add("is-finale");
+    // Под заставкой не должен оставаться прошлый экран (диалог с Варварой и т. п.),
+    // иначе при плавном уходе заставки он на миг мелькает перед финальной комнатой.
+    Object.entries(screenIds).forEach(([key, el]) => {
+      if (key !== "finale") el.classList.remove("is-active");
+    });
     $("#transition-kicker").textContent = "КОНЕЦ СМЕНЫ";
     $("#transition-title").textContent = "Дверь в конце коридора";
     const lines = DATA.finaleIntro || ["Смена закончилась. В конце коридора горит дверь."];
-    $("#transition-subtitle").innerHTML = lines.map((line, i) => `<span class="finale-intro-line" style="--i:${i}">${escapeHTML(line)}</span>`).join("");
+    const formatLine = (line) => escapeHTML(line).replace(/&lt;em&gt;([\s\S]*?)&lt;\/em&gt;/g, '<em>$1</em>');
+    $("#transition-subtitle").innerHTML = lines.map((line, i) => `<span class="finale-intro-line" style="--i:${i}">${formatLine(line)}</span>`).join("");
     const finaleInner = transitionLayer.querySelector(".transition-inner");
     if (finaleInner) finaleInner.style.setProperty("--intro-count", String(lines.length));
     const continueBtn = $("#btn-transition-continue");
@@ -2649,12 +2691,6 @@
     if (meta) meta.innerHTML = (item.meta || []).map((text) => `<span>${escapeHTML(text)}</span>`).join("");
     const inside = $("#gift-reveal-inside");
     if (inside) inside.innerHTML = (item.inside || []).map((text) => `<li>${escapeHTML(text)}</li>`).join("");
-    const plan = $("#gift-reveal-plan");
-    if (plan) {
-      plan.innerHTML = item.plan && item.plan.length
-        ? `<h3>${escapeHTML(item.planTitle || "Как это устроено")}</h3><ol>${item.plan.map((text) => `<li>${escapeHTML(text)}</li>`).join("")}</ol>`
-        : "";
-    }
   }
 
   function showGiftCard(item, animate = true) {
@@ -2670,7 +2706,7 @@
             scene.hidden = true;
             scene.classList.remove("is-revealing", "is-blurred");
           }
-        }, 1100));
+        }, 700));
       } else {
         scene.hidden = true;
         scene.classList.remove("is-revealing", "is-blurred");
@@ -2694,7 +2730,7 @@
     }
     clearLayerTimers();
     giftLayer.hidden = false;
-    giftLayer.classList.remove("is-fresh");
+    giftLayer.classList.remove("is-fresh", "is-closing");
     void giftLayer.offsetWidth;
     giftLayer.classList.add("is-fresh");
     const scene = $("#gift-scene");
@@ -2760,17 +2796,45 @@
     }, revealDelay));
   }
 
-  function closeGift() {
-    clearLayerTimers();
-    hideLayer(giftLayer);
-    if (state.finale.letterOpened && state.finale.giftOpened && Number(state.finale.itemsRevealed) >= 1) {
-      state.finale.finished = true;
-      saveState();
-      screenFinale.classList.add("stay-minute");
-      AUDIO.setFireBoost(1.12);
+  /* Плавное закрытие окна подарка: класс is-closing запускает анимацию.
+     Подготовка (смена текста комнаты) идёт до анимации, пока слой ещё
+     полностью закрывает экран, поэтому текст не меняется рывком на виду. */
+  function closeGiftAnimated(prepare, after) {
+    if (!giftLayer || giftLayer.hidden) {
+      if (prepare) prepare();
+      after();
+      return;
     }
-    updateFinaleCopy();
-    renderFinaleObjectsOnly();
+    if (giftLayer.classList.contains("is-closing")) return;
+    clearLayerTimers();
+    if (prefersReduced()) {
+      giftLayer.classList.remove("is-closing");
+      if (prepare) prepare();
+      after();
+      return;
+    }
+    if (prepare) prepare();
+    void giftLayer.offsetWidth;
+    giftLayer.classList.add("is-closing");
+    ephemeral.giftTimers.push(setTimeout(() => {
+      giftLayer.classList.remove("is-closing");
+      after();
+    }, 440));
+  }
+
+  function closeGift() {
+    closeGiftAnimated(() => {
+      if (state.finale.letterOpened && state.finale.giftOpened && Number(state.finale.itemsRevealed) >= 1) {
+        state.finale.finished = true;
+        saveState();
+        screenFinale.classList.add("stay-minute");
+        AUDIO.setFireBoost(1.12);
+      }
+      updateFinaleCopy();
+      renderFinaleObjectsOnly();
+    }, () => {
+      hideLayer(giftLayer);
+    });
   }
 
   function renderFinaleObjectsOnly() {
@@ -2805,12 +2869,15 @@
     state.finale.giftOpened = true;
     state.finale.itemsRevealed = 1;
     saveState();
-    hideLayer(giftLayer);
-    updateFinaleCopy();
-    renderFinaleObjectsOnly();
-    screenFinale.classList.toggle("letter-taken", !!state.finale.letterOpened);
-    screenFinale.classList.add("stay-minute");
-    AUDIO.setFireBoost(1.12);
+    closeGiftAnimated(() => {
+      updateFinaleCopy();
+      renderFinaleObjectsOnly();
+      screenFinale.classList.toggle("letter-taken", !!state.finale.letterOpened);
+      screenFinale.classList.add("stay-minute");
+      AUDIO.setFireBoost(1.12);
+    }, () => {
+      hideLayer(giftLayer);
+    });
   }
 
   /* ---------- bindings, sound unlock, start ---------- */
@@ -2818,6 +2885,7 @@
     if (screenFinale.classList.contains("is-active")) return "finale";
     if (screenIntro.classList.contains("is-active")) return "intro";
     if (screenDialogue.classList.contains("is-active")) return "dialogue";
+    if (screenIds.result && screenIds.result.classList.contains("is-active")) return "result";
     return state.phase || "office";
   }
 
@@ -2990,212 +3058,6 @@
     }
   }
 
-  /* ---------- тестовая админ-панель (убрать перед релизом) ---------- */
-  function adminPrepare() {
-    hideLayer(confirmLayer);
-    hideLayer(sheetLayer);
-    closeDesk();
-    hideLayer(documentLayer);
-    hideLayer(compareLayer);
-    hideLayer(letterLayer);
-    hideLayer(giftLayer);
-    hideLayer(transitionLayer);
-    hideLayer(offerLayer);
-    closeBreak();
-    transitionLayer.classList.remove("is-finale", "is-leaving", "is-ready");
-    clearLayerTimers();
-    if (ephemeral.dialogue) {
-      if (ephemeral.dialogue.timer) clearInterval(ephemeral.dialogue.timer);
-      ephemeral.dialogue = null;
-    }
-    ephemeral.introAccepted = false;
-    ephemeral.compareTimer = null;
-    ephemeral.aftermathTimer = null;
-    AUDIO.unlock().catch(() => {});
-  }
-
-  function adminFreshState() {
-    const settings = { ...state.settings };
-    state = defaultState();
-    state.settings = settings;
-    state.started = true;
-    savedGame = state;
-    applySettings();
-  }
-
-  function adminJump(action, dayNumber, choice) {
-    closeAdmin();
-    adminPrepare();
-    const day = clamp(Number(dayNumber) || 1, 1, 3);
-    if (action === "prologue") {
-      adminFreshState();
-      state.phase = "prologue";
-      playPrologue();
-    } else if (action === "day") {
-      adminFreshState();
-      state.day = day;
-      state.fatigueDay = day;
-      state.caseIndex = (day - 1) * 3;
-      state.phase = "office";
-      saveState();
-      renderOffice();
-      syncAudioForPhase();
-      if (day > 1 && DATA.dayOpenings && DATA.dayOpenings[day]) {
-        const lines = DATA.dayOpenings[day](state);
-        playDialogue(lines, () => { state.phase = "office"; saveState(); renderOffice(); }, { finalLabel: "К делам" });
-      }
-    } else if (action === "dayend") {
-      adminFreshState();
-      state.day = day;
-      state.fatigueDay = day;
-      state.caseIndex = day * 3 - 1;
-      state.phase = "dayend";
-      saveState();
-      renderDayEnd();
-    } else if (action === "finale") {
-      adminFreshState();
-      state.day = 3;
-      state.caseIndex = 8;
-      state.phase = "finale";
-      state.finale = { started: true, letterOpened: false, giftOpened: false, itemsRevealed: 0, finished: false };
-      saveState();
-      showFinaleTransition();
-    } else if (action === "room") {
-      adminFreshState();
-      state.day = 3;
-      state.caseIndex = 8;
-      state.phase = "finale";
-      state.finale = { started: true, letterOpened: false, giftOpened: false, itemsRevealed: 0, finished: false };
-      saveState();
-      enterFinale();
-    } else if (action === "letter") {
-      adminFreshState();
-      state.day = 3;
-      state.caseIndex = 8;
-      state.phase = "finale";
-      state.finale = { started: true, letterOpened: false, giftOpened: false, itemsRevealed: 0, finished: false };
-      saveState();
-      enterFinale();
-      openLetter();
-    } else if (action === "gift") {
-      adminFreshState();
-      state.day = 3;
-      state.caseIndex = 8;
-      state.phase = "finale";
-      state.finale = { started: true, letterOpened: true, giftOpened: false, itemsRevealed: 0, finished: false };
-      saveState();
-      enterFinale();
-      openGift();
-    } else if (action === "finalgift") {
-      adminFreshState();
-      state.day = 3;
-      state.caseIndex = 8;
-      state.phase = "finale";
-      const giftChoice = ["key", "seeds", "ticket"].includes(choice) ? choice : "ticket";
-      state.flags.finalChoice = giftChoice;
-      state.flags[giftChoice === "key" ? "finalKey" : giftChoice === "seeds" ? "finalSeeds" : "finalTicket"] = true;
-      state.finale = { started: true, letterOpened: true, giftOpened: false, itemsRevealed: 0, finished: false };
-      saveState();
-      enterFinale();
-    } else if (action === "finalprofile") {
-      adminFreshState();
-      state.day = 3;
-      state.caseIndex = 8;
-      state.phase = "finale";
-      const trait = ["care", "principle", "curiosity", "ingenuity"].includes(choice) ? choice : "care";
-      state.scores = { care: 0, principle: 0, curiosity: 0, ingenuity: 0 };
-      state.scores[trait] = 12;
-      const traitGift = { care: "key", principle: "seeds", curiosity: "ticket", ingenuity: "seeds" };
-      const profileGift = traitGift[trait] || "key";
-      state.flags.finalChoice = profileGift;
-      state.flags[profileGift === "key" ? "finalKey" : profileGift === "seeds" ? "finalSeeds" : "finalTicket"] = true;
-      state.finale = { started: true, letterOpened: false, giftOpened: false, itemsRevealed: 0, finished: false };
-      saveState();
-      enterFinale();
-    } else if (action === "finished") {
-      adminFreshState();
-      state.day = 3;
-      state.caseIndex = 8;
-      state.phase = "finale";
-      state.finale = { started: true, letterOpened: true, giftOpened: true, itemsRevealed: 1, finished: true };
-      saveState();
-      enterFinale();
-    } else if (action === "intro") {
-      hideLayer(offerLayer);
-      renderIntro();
-    } else if (action === "new") {
-      resetGame();
-    }
-  }
-
-  function closeAdmin() {
-    if (!adminLayer) return;
-    adminLayer.hidden = true;
-    adminLayer.classList.remove("is-open");
-  }
-
-  function buildAdminPanel() {
-    if (!adminPanel) return;
-    const dayRow = (n) => `<div class="admin-row">
-      <button class="admin-btn admin-btn-main" type="button" data-admin-day="${n}">День ${n} — начало</button>
-      <button class="admin-btn" type="button" data-admin-dayend="${n}">Конец смены</button>
-    </div>`;
-    adminPanel.innerHTML = `
-      <p class="admin-note">Переходы для теста. Выбор решений не важен: флаги не подставляются, настройки сохраняются.</p>
-      <div class="admin-section">
-        <span class="admin-section-title">Дни</span>
-        ${dayRow(1)}${dayRow(2)}${dayRow(3)}
-      </div>
-      <div class="admin-section">
-        <span class="admin-section-title">Сюжет</span>
-        <div class="admin-grid">
-          <button class="admin-btn" type="button" data-admin="prologue">Пролог</button>
-          <button class="admin-btn" type="button" data-admin="finale">Финальная заставка</button>
-          <button class="admin-btn" type="button" data-admin="room">Комната с печью</button>
-          <button class="admin-btn" type="button" data-admin="letter">Письмо</button>
-          <button class="admin-btn" type="button" data-admin="gift">Подарок</button>
-        </div>
-      </div>
-      <div class="admin-section">
-        <span class="admin-section-title">Финал: профиль</span>
-        <div class="admin-grid">
-          <button class="admin-btn" type="button" data-admin-profile="care">1 · Забота</button>
-          <button class="admin-btn" type="button" data-admin-profile="principle">2 · Принцип</button>
-          <button class="admin-btn" type="button" data-admin-profile="curiosity">3 · Любознательность</button>
-          <button class="admin-btn" type="button" data-admin-profile="ingenuity">4 · Смекалка</button>
-        </div>
-      </div>
-      <div class="admin-section">
-        <span class="admin-section-title">Финал: подарок</span>
-        <div class="admin-grid">
-          <button class="admin-btn" type="button" data-admin-gift-choice="key">1 · Вечер под пледом</button>
-          <button class="admin-btn" type="button" data-admin-gift-choice="seeds">2 · Домашняя пекарня</button>
-          <button class="admin-btn" type="button" data-admin-gift-choice="ticket">3 · Дорога без плана</button>
-          <button class="admin-btn admin-btn-main" type="button" data-admin="finished">Финал после подарка</button>
-        </div>
-      </div>
-      <div class="admin-section">
-        <span class="admin-section-title">Игра</span>
-        <div class="admin-grid">
-          <button class="admin-btn" type="button" data-admin="intro">Заставка</button>
-          <button class="admin-btn admin-btn-danger" type="button" data-admin="new">Новая игра</button>
-        </div>
-      </div>`;
-  }
-
-  function openAdmin() {
-    if (!adminLayer) return;
-    buildAdminPanel();
-    adminLayer.hidden = false;
-    requestAnimationFrame(() => adminLayer.classList.add("is-open"));
-  }
-
-  function toggleAdmin() {
-    if (!adminLayer) return;
-    if (adminLayer.hidden) openAdmin();
-    else closeAdmin();
-  }
-
   /* ---------- загрузка на заставке ---------- */
   // Пока идут файлы, вся заставка размыта, а по центру — плашка загрузки.
   // Ждём шрифты и картинки заставки, пролога и кабинета; остальное (портреты
@@ -3248,14 +3110,15 @@
   function closeLoader() {
     if (ephemeral.loaderDone) return;
     ephemeral.loaderDone = true;
-    // Пока игрок читает заставку, тихо готовим картинки его смены.
+    // Пока игрок читает заставку, тихо готовим картинки его смены,
+    // а затем в свободное время — все остальные картинки игры.
     const nextDay = savedGame && savedGame.started ? savedGame.day : 1;
     preloadDayAssets(nextDay || 1);
+    setTimeout(preloadAllAssets, prefersReduced() ? 0 : 400);
     AUDIO.sfx("paper");
     screenIntro.classList.remove("is-loading");
     initIntroSky();
     if (introLoader) introLoader.classList.add("is-done");
-    if (adminChip) adminChip.hidden = false;
     positionWindowSnows();
     setTimeout(() => {
       if (introLoader) {
@@ -3274,6 +3137,15 @@
     const urls = introAssetUrls();
     const tasks = urls.map(loadImage);
     if (document.fonts && document.fonts.ready) {
+      // Заранее поднимаем все начертания, чтобы в игре не было подмены шрифта.
+      const samples = ["Смена в новогоднюю ночь № 31/12 — Ёж, «кавычки», 100%"];
+      [
+        "400 16px 'PT Serif'", "700 16px 'PT Serif'", "italic 400 16px 'PT Serif'",
+        "400 16px 'PT Sans'", "700 16px 'PT Sans'",
+        "400 16px 'IBM Plex Mono'", "500 16px 'IBM Plex Mono'"
+      ].forEach((font) => samples.forEach((text) => {
+        try { tasks.push(document.fonts.load(font, text).catch(() => {})); } catch (_) {}
+      }));
       tasks.push(document.fonts.ready.catch(() => {}));
     }
     const total = tasks.length;
@@ -3303,7 +3175,6 @@
   function initLoader() {
     if (!introLoader) return;
     if (ephemeral.loaderDone) return;
-    if (adminChip) adminChip.hidden = true;
     screenIntro.classList.add("is-loading");
     introLoader.hidden = false;
     introLoader.classList.remove("is-done", "is-ready");
@@ -3355,26 +3226,6 @@
       AUDIO.sfx("click");
       deskGoBack();
     });
-
-    if (adminChip) adminChip.addEventListener("click", () => { AUDIO.sfx("click"); toggleAdmin(); });
-    if (adminLayer && adminPanel) {
-      const adminScrim = adminLayer.querySelector("[data-admin-close]");
-      if (adminScrim) adminScrim.addEventListener("click", closeAdmin);
-      const adminClose = $("#btn-admin-close");
-      if (adminClose) adminClose.addEventListener("click", () => { AUDIO.sfx("click"); closeAdmin(); });
-      adminPanel.addEventListener("click", (event) => {
-        const dayBtn = event.target.closest("[data-admin-day]");
-        if (dayBtn) { AUDIO.sfx("click"); adminJump("day", dayBtn.dataset.adminDay); return; }
-        const dayEndBtn = event.target.closest("[data-admin-dayend]");
-        if (dayEndBtn) { AUDIO.sfx("click"); adminJump("dayend", dayEndBtn.dataset.adminDayend); return; }
-        const profileBtn = event.target.closest("[data-admin-profile]");
-        if (profileBtn) { AUDIO.sfx("click"); adminJump("finalprofile", 1, profileBtn.dataset.adminProfile); return; }
-        const giftChoiceBtn = event.target.closest("[data-admin-gift-choice]");
-        if (giftChoiceBtn) { AUDIO.sfx("click"); adminJump("finalgift", 1, giftChoiceBtn.dataset.adminGiftChoice); return; }
-        const actBtn = event.target.closest("[data-admin]");
-        if (actBtn) { AUDIO.sfx("click"); adminJump(actBtn.dataset.admin); }
-      });
-    }
 
     $("#btn-menu").addEventListener("click", openMenu);
     $("#btn-room-menu").addEventListener("click", openMenu);
@@ -3484,16 +3335,8 @@
     document.addEventListener("click", unlockAudioFromGesture, { capture: true, once: true });
 
     document.addEventListener("keydown", (event) => {
-      const tag = (document.activeElement && document.activeElement.tagName) || "";
-      if (event.key === "F2" || (event.key === "`" && !/INPUT|TEXTAREA/.test(tag))) {
-        event.preventDefault();
-        toggleAdmin();
-        return;
-      }
       if (event.key !== "Escape") return;
-      if (!adminLayer.hidden) {
-        closeAdmin();
-      } else if (!confirmLayer.hidden) {
+      if (!confirmLayer.hidden) {
         hideLayer(confirmLayer);
         ephemeral.confirmAction = null;
       } else if (breakLayer && !breakLayer.hidden) closeBreak();
@@ -3508,8 +3351,13 @@
 
     document.addEventListener("visibilitychange", () => {
       if (!AUDIO.started || !AUDIO.ctx) return;
-      if (document.hidden) AUDIO.ctx.suspend().catch(() => {});
-      else AUDIO.ctx.resume().catch(() => {});
+      if (document.hidden) {
+        AUDIO.resetClockSchedule && AUDIO.resetClockSchedule();
+        AUDIO.ctx.suspend().catch(() => {});
+      } else {
+        AUDIO.resetClockSchedule && AUDIO.resetClockSchedule();
+        AUDIO.ctx.resume().catch(() => {});
+      }
     });
 
     const scene = $("#office-scene");
