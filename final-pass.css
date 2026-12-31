@@ -6011,3 +6011,36 @@ body.reduce-motion .gift-reveal-art { transition: none !important; opacity: 1; t
   display: none !important;
   animation: none !important;
 }
+
+/* ============================================================
+   ВЕРСИЯ 21: плавная ходьба в финальном коридоре на телефонах
+   ============================================================ */
+
+/* Ночной вид коридора уже «вшит» в картинку (corridor-final-bg.webp),
+   поэтому фильтр на весь экран больше не нужен. */
+.transition-layer.is-finale .gate-bg { filter: none; }
+
+/* Ходьба к двери: только transform (перемещение, наклон, приближение).
+   Раньше тут ещё анимировались filter: brightness и blur — из-за них
+   телефон перерисовывал весь экран каждый кадр, и анимация провисала. */
+.transition-layer.is-finale .gate-corridor {
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+.transition-layer.is-walking .gate-corridor {
+  animation-name: gate-walk-v6;
+}
+@keyframes gate-walk-v6 {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1.045); }
+  11.3% { transform: translate3d(-5.6%, 4%, 0) rotate(-.75deg) scale(1.15); }
+  22% { transform: translate3d(-7.25%, 5.95%, 0) rotate(.45deg) scale(1.2); }
+  33.1% { transform: translate3d(-10.6%, 10.4%, 0) rotate(.75deg) scale(1.31); }
+  44% { transform: translate3d(-14.85%, 10.55%, 0) rotate(-.45deg) scale(1.46); }
+  55.3% { transform: translate3d(-17.55%, 13.33%, 0) rotate(-.75deg) scale(1.57); }
+  66% { transform: translate3d(-16.3%, 13.02%, 0) rotate(.45deg) scale(1.54); }
+  76.4% { transform: translate3d(-16.73%, 15.2%, 0) rotate(.75deg) scale(1.64); }
+  100% { transform: translate3d(-21%, 16.5%, 0) rotate(0deg) scale(1.88); }
+}
+/* При уходе заставки тоже без фильтра на весь экран. */
+.transition-layer.is-finale.is-leaving .gate-corridor { filter: none; }

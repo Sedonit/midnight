@@ -2497,7 +2497,7 @@
       ["orderChallenged", "order"], ["orderLoophole", "order"], ["orderRegistered", "order"], ["orderComplied", "order"],
       ["snowmanDayOff", "snowman"], ["snowmanRemote", "snowman"], ["snowmanSeasonal", "snowman"], ["snowmanRefused", "snowman"],
       ["fedyaUnited", "fedya"], ["fedyaBoth", "fedya"], ["fedyaSplit", "fedya"], ["fedyaCancelled", "fedya"],
-      ["parcelSealed", "parcel"], ["parcelOpened", "parcel"], ["parcelRegistered", "parcel"],
+      ["parcelSealed", "parcel"], ["parcelAct", "parcel"], ["parcelReconciled", "parcel"], ["parcelRegistered", "parcel"],
       ["archiveFixed", "archive"], ["archiveHonest", "archive"], ["archiveStrict", "archive"], ["archiveNinthLeft", "archive"]
     ];
     const categories = new Set();
